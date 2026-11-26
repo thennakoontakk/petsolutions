@@ -59,6 +59,7 @@ interface OrderRecord {
   subtotal: number;
   discount: number;
   payment_method: string;
+  payment_status?: string | null;
   shipping_address: string;
   customer_phone: string;
   customer_name: string;
@@ -952,7 +953,22 @@ export default function OrdersPage() {
                                     <p className="text-text-muted" style={{ fontSize: '10px', fontWeight: 600 }}>
                                       Payment Method
                                     </p>
-                                    <p className="text-text">{formatPaymentMethod(order.payment_method)}</p>
+                                    <div className="flex items-center gap-2">
+                                      <p className="text-text">{formatPaymentMethod(order.payment_method)}</p>
+                                      {order.payment_method === 'card' && order.payment_status && (
+                                        <span
+                                          className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${
+                                            order.payment_status === 'paid'
+                                              ? 'bg-emerald-100 text-emerald-800'
+                                              : order.payment_status === 'failed'
+                                              ? 'bg-red-100 text-red-800'
+                                              : 'bg-amber-100 text-amber-800'
+                                          }`}
+                                        >
+                                          {order.payment_status}
+                                        </span>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
                               </div>

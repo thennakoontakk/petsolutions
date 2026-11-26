@@ -1944,9 +1944,16 @@ table tr:hover { background-color: rgba(237, 232, 219, 0.15); }
 /* Product Detail 2-Column Responsive Layout */
 .product-detail-layout {
   display: grid;
-  grid-template-columns: minmax(440px, 520px) 1fr;
-  gap: var(--space-8);
+  grid-template-columns: minmax(320px, 440px) 1fr;
+  gap: var(--space-6);
   align-items: start;
+}
+
+@media (min-width: 1280px) {
+  .product-detail-layout {
+    grid-template-columns: minmax(380px, 480px) 1fr;
+    gap: var(--space-8);
+  }
 }
 
 @media (max-width: 1024px) {

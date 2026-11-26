@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ShoppingBag, ArrowLeft, CheckCircle, CreditCard, Truck, Sparkles, Clock } from 'lucide-react';
+import { ShoppingBag, ArrowLeft, CheckCircle, CreditCard, Truck, Sparkles } from 'lucide-react';
 import { useCart } from '@/lib/hooks/useCart';
 import { useAuth } from '@/lib/hooks/useAuth';
 import Header from '@/components/layout/Header';
@@ -148,9 +148,32 @@ export default function CheckoutPage() {
     setError(null);
 
     try {
+      // Online Card Payment via OnePay
+      if (formData.paymentMethod === 'card') {
+        const res = await fetch('/api/onepay/create-payment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: formData.name.trim(),
+            email: formData.email.trim(),
+            phone: formData.phone.trim(),
+            address: formData.address.trim(),
+            notes: formData.notes.trim(),
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.redirectUrl) {
+          throw new Error(data.error || 'Failed to initiate OnePay card payment.');
+        }
+
+        window.location.href = data.redirectUrl;
+        return;
+      }
+
       const supabase = createBrowserClient();
 
-      // 1. Create order in 'orders' table
+      // 1. Create order in 'orders' table (Cash on Delivery)
       const { data: orderData, error: orderError } = await supabase
         .from('orders')
         .insert({
@@ -421,55 +444,81 @@ export default function CheckoutPage() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {/* Cash on Delivery (Active & Selected) */}
-                    <div
-                      className="p-4 rounded-xl border-2 border-accent bg-accent/5 ring-2 ring-accent/20 transition-all flex flex-col justify-between cursor-pointer"
+                    {/* Cash on Delivery */}
+                    <button
+                      type="button"
+                      onClick={() => setFormData((prev) => ({ ...prev, paymentMethod: 'cod' }))}
+                      className={`p-4 rounded-xl border-2 transition-all flex flex-col justify-between text-left cursor-pointer ${
+                        formData.paymentMethod === 'cod'
+                          ? 'border-accent bg-accent/5 ring-2 ring-accent/20'
+                          : 'border-secondary-alt/40 bg-white hover:border-accent/50'
+                      }`}
                     >
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="p-2 bg-accent/15 rounded-lg text-accent">
+                      <div className="flex items-center justify-between mb-2 w-full">
+                        <div className={`p-2 rounded-lg ${formData.paymentMethod === 'cod' ? 'bg-accent/15 text-accent' : 'bg-secondary/40 text-text-muted'}`}>
                           <Truck size={18} />
                         </div>
-                        <div className="w-4 h-4 rounded-full border border-accent flex items-center justify-center">
-                          <div className="w-2.5 h-2.5 bg-accent rounded-full" />
+                        <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${formData.paymentMethod === 'cod' ? 'border-accent' : 'border-secondary-alt'}`}>
+                          {formData.paymentMethod === 'cod' && <div className="w-2.5 h-2.5 bg-accent rounded-full" />}
                         </div>
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5">
                           <p className="text-xs font-bold text-text">Cash on Delivery (COD)</p>
-                          <span className="text-[9.5px] font-bold text-success bg-success/10 px-1.5 py-0.5 rounded">RECOMMENDED</span>
+                          <span className="text-[9.5px] font-bold text-success bg-success/10 px-1.5 py-0.5 rounded">POPULAR</span>
                         </div>
                         <p className="text-[10px] text-text-muted mt-0.5">Pay in cash when your package arrives at your doorstep</p>
                       </div>
-                    </div>
+                    </button>
 
-                    {/* Online Card (Coming Soon - Disabled) */}
-                    <div
-                      className="p-4 rounded-xl border-2 border-secondary-alt/40 bg-secondary/15 opacity-60 cursor-not-allowed transition-all flex flex-col justify-between"
+                    {/* Online Card Payment (OnePay) */}
+                    <button
+                      type="button"
+                      onClick={() => setFormData((prev) => ({ ...prev, paymentMethod: 'card' }))}
+                      className={`p-4 rounded-xl border-2 transition-all flex flex-col justify-between text-left cursor-pointer ${
+                        formData.paymentMethod === 'card'
+                          ? 'border-accent bg-accent/5 ring-2 ring-accent/20'
+                          : 'border-secondary-alt/40 bg-white hover:border-accent/50'
+                      }`}
                     >
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="p-2 bg-secondary/40 rounded-lg text-text-muted">
+                      <div className="flex items-center justify-between mb-2 w-full">
+                        <div className={`p-2 rounded-lg ${formData.paymentMethod === 'card' ? 'bg-accent/15 text-accent' : 'bg-secondary/40 text-text-muted'}`}>
                           <CreditCard size={18} />
                         </div>
-                        <span className="text-[10px] font-extrabold uppercase tracking-wide bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full flex items-center gap-1">
-                          <Clock size={10} /> Coming Soon
-                        </span>
+                        <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${formData.paymentMethod === 'card' ? 'border-accent' : 'border-secondary-alt'}`}>
+                          {formData.paymentMethod === 'card' && <div className="w-2.5 h-2.5 bg-accent rounded-full" />}
+                        </div>
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-text-muted">Online Card Payment</p>
-                        <p className="text-[10px] text-text-muted mt-0.5">Visa / MasterCard gateway integration in progress</p>
+                        <div className="flex items-center gap-1.5">
+                          <p className="text-xs font-bold text-text">Online Card Payment</p>
+                          <span className="text-[9.5px] font-bold text-accent bg-accent/10 px-1.5 py-0.5 rounded">ONEPAY</span>
+                        </div>
+                        <p className="text-[10px] text-text-muted mt-0.5">Pay securely with Visa or MasterCard (LKR)</p>
                       </div>
-                    </div>
+                    </button>
                   </div>
 
-                  {/* COD Instruction Box */}
-                  <div className="p-3.5 bg-[#FAF8F5] rounded-xl border border-secondary/50 text-xs space-y-1">
-                    <div className="flex items-center gap-1.5 font-bold text-accent">
-                      <Truck size={14} /> Doorstep Cash Payment
+                  {/* Payment Method Instruction Box */}
+                  {formData.paymentMethod === 'card' ? (
+                    <div className="p-3.5 bg-[#FAF8F5] rounded-xl border border-secondary/50 text-xs space-y-1">
+                      <div className="flex items-center gap-1.5 font-bold text-accent">
+                        <CreditCard size={14} /> Secure OnePay Card Checkout
+                      </div>
+                      <p className="text-[11px] text-text-muted leading-relaxed">
+                        You will be redirected to OnePay&apos;s encrypted Visa / MasterCard gateway to complete your payment safely.
+                      </p>
                     </div>
-                    <p className="text-[11px] text-text-muted leading-relaxed">
-                      You will pay directly to the delivery courier when receiving your package. Please keep the exact amount ready upon delivery.
-                    </p>
-                  </div>
+                  ) : (
+                    <div className="p-3.5 bg-[#FAF8F5] rounded-xl border border-secondary/50 text-xs space-y-1">
+                      <div className="flex items-center gap-1.5 font-bold text-accent">
+                        <Truck size={14} /> Doorstep Cash Payment
+                      </div>
+                      <p className="text-[11px] text-text-muted leading-relaxed">
+                        You will pay directly to the delivery courier when receiving your package. Please keep the exact amount ready upon delivery.
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 {/* Submit button */}
@@ -481,12 +530,25 @@ export default function CheckoutPage() {
                   {isSubmitting ? (
                     <div className="flex items-center gap-2">
                       <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                      <span>Placing Your Order...</span>
+                      <span>
+                        {formData.paymentMethod === 'card'
+                          ? 'Redirecting to OnePay...'
+                          : 'Placing Your Order...'}
+                      </span>
                     </div>
                   ) : (
                     <>
-                      <ShoppingBag size={18} />
-                      <span>Place Order - Cash on Delivery ({formatPrice(finalTotal)})</span>
+                      {formData.paymentMethod === 'card' ? (
+                        <>
+                          <CreditCard size={18} />
+                          <span>Pay Now with Card ({formatPrice(finalTotal)})</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingBag size={18} />
+                          <span>Place Order - Cash on Delivery ({formatPrice(finalTotal)})</span>
+                        </>
+                      )}
                     </>
                   )}
                 </button>

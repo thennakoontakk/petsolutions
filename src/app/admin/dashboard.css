@@ -1,0 +1,412 @@
+/* ==========================================================================
+   PetSolutions.lk — Admin Dashboard Executive Design System
+   Double-Bezel Architecture · Multi-Column Grids · Guaranteed Viewport Heights
+   ========================================================================== */
+
+/* Main Page Container */
+.dash-page-wrapper {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 8px 4px 64px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: var(--color-text, #1A1A2E);
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   1. HEADER BANNER
+   ───────────────────────────────────────────────────────────── */
+.dash-header-banner {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(189, 223, 234, 0.6);
+  border-radius: 24px;
+  padding: 20px 24px;
+  box-shadow: 0 4px 20px -2px rgba(26, 26, 46, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+@media (min-width: 1024px) {
+  .dash-header-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.dash-header-title {
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: #1A1A2E;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.dash-header-subtitle {
+  font-size: 0.8rem;
+  color: #6B6B7B;
+  margin: 4px 0 0 0;
+}
+
+.dash-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.dash-filter-pill-group {
+  display: inline-flex;
+  background: #E6F4F8;
+  padding: 4px;
+  border-radius: 16px;
+  border: 1px solid rgba(189, 223, 234, 0.6);
+}
+
+.dash-filter-btn {
+  padding: 6px 14px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  color: #6B6B7B;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.dash-filter-btn.active {
+  background: #FFFFFF;
+  color: #1A1A2E;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.dash-btn-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 200, 0, 0.5);
+  background: rgba(255, 200, 0, 0.12);
+  color: #1A1A2E;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.dash-btn-switch:hover {
+  background: rgba(255, 200, 0, 0.22);
+  transform: translateY(-1px);
+}
+
+.dash-btn-refresh {
+  padding: 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(189, 223, 234, 0.7);
+  background: #FFFFFF;
+  color: #6B6B7B;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+.dash-btn-refresh:hover {
+  background: #E6F4F8;
+  color: #1A1A2E;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   2. DOUBLE-BEZEL CARDS & GRIDS
+   ───────────────────────────────────────────────────────────── */
+.dash-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(189, 223, 234, 0.55);
+  border-radius: 22px;
+  padding: 22px;
+  box-shadow: 0 4px 18px -2px rgba(26, 26, 46, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.dash-card:hover {
+  box-shadow: 0 8px 24px -4px rgba(26, 26, 46, 0.08);
+}
+
+/* 4-Card KPI Grid */
+.dash-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+@media (max-width: 1100px) {
+  .dash-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .dash-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dash-kpi-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.dash-kpi-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #6B6B7B;
+}
+.dash-kpi-icon-wrap {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dash-kpi-value {
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-weight: 800;
+  font-size: 1.65rem;
+  color: #1A1A2E;
+  line-height: 1.1;
+  margin: 0;
+}
+.dash-kpi-footer {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: #6B6B7B;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   3. ANALYTICS BENTO GRIDS (2fr / 1fr)
+   ───────────────────────────────────────────────────────────── */
+.dash-bento-grid {
+  display: grid;
+  grid-template-columns: 1.9fr 1.1fr;
+  gap: 20px;
+}
+@media (max-width: 1024px) {
+  .dash-bento-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dash-chart-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+@media (min-width: 640px) {
+  .dash-chart-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.dash-chart-title {
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #1A1A2E;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.dash-chart-subtitle {
+  font-size: 0.75rem;
+  color: #6B6B7B;
+  margin: 2px 0 0 0;
+}
+
+/* STRICT EXPLICIT CHART CANVAS WRAPPERS (NEVER 0px!) */
+.dash-timeline-canvas {
+  width: 100%;
+  height: 290px;
+  min-height: 290px;
+  position: relative;
+  display: block;
+}
+
+.dash-donut-canvas {
+  width: 100%;
+  height: 230px;
+  min-height: 230px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dash-donut-center-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: none;
+}
+.dash-donut-center-badge strong {
+  display: block;
+  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-weight: 800;
+  font-size: 1.7rem;
+  color: #1A1A2E;
+  line-height: 1;
+}
+.dash-donut-center-badge span {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6B6B7B;
+}
+
+/* Category Donut Legend */
+.dash-category-legend {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(189, 223, 234, 0.4);
+  margin-top: auto;
+}
+.dash-category-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: #1A1A2E;
+}
+.dash-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   4. DATA TABLES (Top Products & Orders Queue)
+   ───────────────────────────────────────────────────────────── */
+.dash-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.dash-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  text-align: left;
+}
+.dash-table th {
+  padding: 10px 12px;
+  font-weight: 700;
+  color: #6B6B7B;
+  border-bottom: 1px solid rgba(189, 223, 234, 0.5);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.dash-table td {
+  padding: 12px;
+  border-bottom: 1px solid rgba(189, 223, 234, 0.25);
+  color: #1A1A2E;
+  vertical-align: middle;
+}
+.dash-table tr:hover td {
+  background: rgba(230, 244, 248, 0.35);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   5. LIVE ACTIVITY FEED & PULSE
+   ───────────────────────────────────────────────────────────── */
+.dash-pulse-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 10px;
+}
+@media (max-width: 900px) {
+  .dash-pulse-strip {
+    grid-template-columns: 1fr;
+  }
+}
+.dash-pulse-item {
+  background: #F9F6EE;
+  border: 1px solid rgba(189, 223, 234, 0.5);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   6. QUICK NAVIGATION DOCK
+   ───────────────────────────────────────────────────────────── */
+.dash-nav-dock {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+}
+@media (max-width: 1024px) {
+  .dash-nav-dock {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 540px) {
+  .dash-nav-dock {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.dash-nav-dock-item {
+  background: #FFFFFF;
+  border: 1px solid rgba(189, 223, 234, 0.5);
+  border-radius: 18px;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  color: #1A1A2E;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+}
+.dash-nav-dock-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  border-color: #00ACDF;
+}
+.dash-nav-dock-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

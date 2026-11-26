@@ -2,24 +2,20 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Share2,
-  ChevronRight,
+  ChevronDown,
   Minus,
   Plus,
   Package,
   AlertTriangle,
   XCircle,
-  Dog,
-  Cat,
   FlaskConical,
   Stethoscope,
   FileText,
   Pill,
   ShieldAlert,
-  Sparkles,
   Info,
 } from 'lucide-react';
 import type { Product, ProductVariant } from '@/lib/types';
@@ -110,8 +106,12 @@ export default function ProductDetail({
     activeVariants[0] ?? null,
   );
 
-  // Tab state for product specification details
-  const [activeTab, setActiveTab] = useState<'overview' | 'ingredients' | 'indications' | 'directions' | 'safety'>('overview');
+  // Collapsible Accordion section - compact single-open for optimal viewport rhythm
+  const [openSection, setOpenSection] = useState<string | null>(null);
+
+  const toggleSection = useCallback((section: string) => {
+    setOpenSection((prev) => (prev === section ? null : section));
+  }, []);
 
   // Quantity
   const [quantity, setQuantity] = useState(1);
@@ -153,54 +153,23 @@ export default function ProductDetail({
     }
   }, [product.name]);
 
-  const petIcon = product.pet_type === 'Dog' ? Dog : product.pet_type === 'Cat' ? Cat : null;
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: 'spring', stiffness: 300, damping: 25 }}
     >
-      {/* ── Breadcrumb ── */}
-      <nav
-        className="flex items-center gap-1 text-xs text-muted flex-wrap mb-6"
-      >
-        <Link href="/" className="btn-ghost" style={{ padding: '2px 4px', borderRadius: 'var(--radius-sm)' }}>
-          Home
-        </Link>
-        <ChevronRight size={14} />
-        <Link href="/products" className="btn-ghost" style={{ padding: '2px 4px', borderRadius: 'var(--radius-sm)' }}>
-          Products
-        </Link>
-        {product.category && (
-          <>
-            <ChevronRight size={14} />
-            <Link
-              href={`/products?category=${product.category.slug}`}
-              className="btn-ghost"
-              style={{ padding: '2px 4px', borderRadius: 'var(--radius-sm)' }}
-            >
-              {product.category.name}
-            </Link>
-          </>
-        )}
-        <ChevronRight size={14} />
-        <span className="truncate max-w-[160px] sm:max-w-[280px]" style={{ color: 'var(--color-text)' }}>
-          {product.name}
-        </span>
-      </nav>
-
       {/* ── Main Content ── */}
       <div className="product-detail-layout">
         {/* ── Left Column: Image Gallery ── */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', width: '100%', maxWidth: 520, margin: '0 auto' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)', width: '100%', maxWidth: 480, margin: '0 auto' }}>
           {/* Main Image */}
           <div
             className="glass overflow-hidden relative border border-secondary-alt/30 shadow-md bg-white/70 flex items-center justify-center p-4"
             style={{
               aspectRatio: '1/1',
               width: '100%',
-              maxHeight: 520,
+              maxHeight: 460,
               borderRadius: 'var(--radius-xl)',
             }}
           >
@@ -295,32 +264,6 @@ export default function ProductDetail({
 
         {/* ── Right Column: Product Info & Actions ── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', width: '100%' }}>
-          {/* Pet Type Badge */}
-          <div className="flex items-center gap-2">
-            {petIcon && (
-              <span
-                className="badge badge-accent"
-                style={{ display: 'flex', alignItems: 'center', gap: 4 }}
-              >
-                {(() => { const Icon = petIcon; return <Icon size={14} />; })()}
-                {product.pet_type}
-              </span>
-            )}
-            {product.category && (
-              <span className="badge">{product.category.name}</span>
-            )}
-          </div>
-
-          {/* Brand */}
-          {product.brand && (
-            <span
-              className="text-sm text-muted font-medium"
-              style={{ textTransform: 'uppercase', letterSpacing: '0.05em' }}
-            >
-              {product.brand}
-            </span>
-          )}
-
           {/* Product Name */}
           <h1
             className="font-heading font-bold"
@@ -333,7 +276,7 @@ export default function ProductDetail({
             {product.name}
           </h1>
 
-          {/* Price */}
+          {/* Price & Stock */}
           <div className="flex items-center gap-3 flex-wrap">
             <span
               className="font-heading font-bold"
@@ -360,21 +303,10 @@ export default function ProductDetail({
                 Save {discount}%
               </span>
             )}
+            {selectedVariant && <StockIndicator stock={stock} />}
           </div>
 
-          {/* Stock Indicator */}
-          {selectedVariant && <StockIndicator stock={stock} />}
-
-          {/* Divider */}
-          <hr className="divider" />
-
-          {/* Packaging pill if available */}
-          {product.packaging && (
-            <div className="flex items-center gap-2 text-xs text-text-muted bg-secondary/30 px-3 py-1.5 rounded-lg border border-secondary-alt/20">
-              <Package size={14} className="text-accent" />
-              <span><strong>Packaging:</strong> {product.packaging}</span>
-            </div>
-          )}
+          <hr className="divider" style={{ margin: '4px 0' }} />
 
           {/* Size / Variant Selector */}
           {activeVariants.length > 0 && (
@@ -382,8 +314,9 @@ export default function ProductDetail({
               <h3
                 className="font-heading font-semibold"
                 style={{
-                  fontSize: 'var(--text-base)',
-                  marginBottom: 'var(--space-3)',
+                  fontSize: 'var(--text-sm)',
+                  marginBottom: 'var(--space-2)',
+                  color: 'var(--color-text-muted)',
                 }}
               >
                 {activeVariants.length > 1 ? 'Select Size' : 'Size'}
@@ -396,41 +329,32 @@ export default function ProductDetail({
             </div>
           )}
 
-          {/* Quantity Selector */}
-          <div>
-            <h3
-              className="font-heading font-semibold"
-              style={{
-                fontSize: 'var(--text-base)',
-                marginBottom: 'var(--space-3)',
-              }}
-            >
-              Quantity
-            </h3>
+          {/* Quantity & Add to Cart Action Row */}
+          <div className="flex items-center gap-3 pt-1">
             <div
-              className="flex items-center"
+              className="flex items-center h-[48px] border border-secondary-alt/30"
               style={{
                 background: 'var(--color-secondary)',
                 borderRadius: 'var(--radius-lg)',
-                display: 'inline-flex',
                 overflow: 'hidden',
+                flexShrink: 0,
               }}
             >
               <button
-                className="btn btn-ghost btn-icon"
+                className="btn btn-ghost btn-icon h-full px-3"
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
                 disabled={quantity <= 1}
                 aria-label="Decrease quantity"
               >
-                <Minus size={16} />
+                <Minus size={15} />
               </button>
               <motion.span
                 key={quantity}
                 initial={{ scale: 1.2, opacity: 0.5 }}
                 animate={{ scale: 1, opacity: 1 }}
-                className="font-semibold"
+                className="font-semibold px-2"
                 style={{
-                  minWidth: 40,
+                  minWidth: 36,
                   textAlign: 'center',
                   fontSize: 'var(--text-base)',
                 }}
@@ -438,28 +362,237 @@ export default function ProductDetail({
                 {quantity}
               </motion.span>
               <button
-                className="btn btn-ghost btn-icon"
+                className="btn btn-ghost btn-icon h-full px-3"
                 onClick={() => setQuantity(Math.min(stock, quantity + 1))}
                 disabled={quantity >= stock}
                 aria-label="Increase quantity"
               >
-                <Plus size={16} />
+                <Plus size={15} />
               </button>
+            </div>
+
+            <div className="flex-1">
+              <AddToCartButton
+                variantId={selectedVariant?.id ?? ''}
+                quantity={quantity}
+                disabled={!selectedVariant || stock <= 0}
+                fullWidth
+                onAuthRequired={onAuthRequired}
+              />
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div
-            className="flex gap-3 flex-wrap"
-            style={{ marginTop: 'var(--space-2)' }}
-          >
-            <AddToCartButton
-              variantId={selectedVariant?.id ?? ''}
-              quantity={quantity}
-              disabled={!selectedVariant || stock <= 0}
-              fullWidth
-              onAuthRequired={onAuthRequired}
-            />
+          <hr className="divider" style={{ margin: '8px 0 4px 0' }} />
+
+          {/* ── Unified Product Details Disclosure Group (Area 2) ── */}
+          <div className="rounded-2xl border border-secondary-alt/40 bg-white/80 shadow-xs divide-y divide-secondary-alt/25 overflow-hidden my-2">
+            {/* 1. Product Overview */}
+            <div className="transition-colors">
+              <button
+                type="button"
+                onClick={() => toggleSection('overview')}
+                className="w-full flex items-center justify-between px-4 py-3 text-left font-medium text-sm hover:bg-secondary/25 transition-colors cursor-pointer select-none"
+                aria-expanded={openSection === 'overview'}
+              >
+                <div className="flex items-center gap-3 text-text font-semibold">
+                  <span className="w-7 h-7 rounded-lg bg-secondary/70 flex items-center justify-center text-brand-blue flex-shrink-0">
+                    <FileText size={15} />
+                  </span>
+                  <span className="text-[13.5px]">Product Overview</span>
+                </div>
+                <ChevronDown
+                  size={16}
+                  className={`text-text-muted transition-transform duration-200 ease-out flex-shrink-0 ${
+                    openSection === 'overview' ? 'rotate-180 text-brand-blue' : ''
+                  }`}
+                />
+              </button>
+              <AnimatePresence initial={false}>
+                {openSection === 'overview' && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <div className="px-4 pb-3.5 pt-0.5 text-[13px] text-text-muted leading-relaxed whitespace-pre-line">
+                      {product.description || 'No additional description provided for this product.'}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            {/* 2. Directions & Dosage */}
+            {product.directions && (
+              <div className="transition-colors">
+                <button
+                  type="button"
+                  onClick={() => toggleSection('directions')}
+                  className="w-full flex items-center justify-between px-4 py-3 text-left font-medium text-sm hover:bg-secondary/25 transition-colors cursor-pointer select-none"
+                  aria-expanded={openSection === 'directions'}
+                >
+                  <div className="flex items-center gap-3 text-text font-semibold">
+                    <span className="w-7 h-7 rounded-lg bg-secondary/70 flex items-center justify-center text-brand-blue flex-shrink-0">
+                      <Pill size={15} />
+                    </span>
+                    <span className="text-[13.5px]">Directions & Dosage</span>
+                  </div>
+                  <ChevronDown
+                    size={16}
+                    className={`text-text-muted transition-transform duration-200 ease-out flex-shrink-0 ${
+                      openSection === 'directions' ? 'rotate-180 text-brand-blue' : ''
+                    }`}
+                  />
+                </button>
+                <AnimatePresence initial={false}>
+                  {openSection === 'directions' && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      <div className="px-4 pb-3.5 pt-0.5 space-y-2 text-[13px] leading-relaxed text-text">
+                        <p className="whitespace-pre-line text-text-muted">{product.directions}</p>
+                        <div className="flex items-start gap-2 text-[11.5px] text-amber-800 bg-amber-50/80 p-2.5 rounded-xl border border-amber-200/40">
+                          <Info size={13} className="text-amber-600 flex-shrink-0 mt-0.5" />
+                          <span>Always consult your veterinarian for customized dosage based on your pet&apos;s specific health condition and body weight.</span>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
+
+            {/* 3. Indications & Clinical Uses */}
+            {product.indications && (
+              <div className="transition-colors">
+                <button
+                  type="button"
+                  onClick={() => toggleSection('indications')}
+                  className="w-full flex items-center justify-between px-4 py-3 text-left font-medium text-sm hover:bg-secondary/25 transition-colors cursor-pointer select-none"
+                  aria-expanded={openSection === 'indications'}
+                >
+                  <div className="flex items-center gap-3 text-text font-semibold">
+                    <span className="w-7 h-7 rounded-lg bg-secondary/70 flex items-center justify-center text-brand-blue flex-shrink-0">
+                      <Stethoscope size={15} />
+                    </span>
+                    <span className="text-[13.5px]">Indications & Uses</span>
+                  </div>
+                  <ChevronDown
+                    size={16}
+                    className={`text-text-muted transition-transform duration-200 ease-out flex-shrink-0 ${
+                      openSection === 'indications' ? 'rotate-180 text-brand-blue' : ''
+                    }`}
+                  />
+                </button>
+                <AnimatePresence initial={false}>
+                  {openSection === 'indications' && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      <div className="px-4 pb-3.5 pt-0.5 text-[13px] text-text-muted leading-relaxed whitespace-pre-line">
+                        {product.indications}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
+
+            {/* 4. Composition & Key Ingredients */}
+            {product.ingredients && (
+              <div className="transition-colors">
+                <button
+                  type="button"
+                  onClick={() => toggleSection('ingredients')}
+                  className="w-full flex items-center justify-between px-4 py-3 text-left font-medium text-sm hover:bg-secondary/25 transition-colors cursor-pointer select-none"
+                  aria-expanded={openSection === 'ingredients'}
+                >
+                  <div className="flex items-center gap-3 text-text font-semibold">
+                    <span className="w-7 h-7 rounded-lg bg-secondary/70 flex items-center justify-center text-brand-blue flex-shrink-0">
+                      <FlaskConical size={15} />
+                    </span>
+                    <span className="text-[13.5px]">Ingredients & Formula</span>
+                  </div>
+                  <ChevronDown
+                    size={16}
+                    className={`text-text-muted transition-transform duration-200 ease-out flex-shrink-0 ${
+                      openSection === 'ingredients' ? 'rotate-180 text-brand-blue' : ''
+                    }`}
+                  />
+                </button>
+                <AnimatePresence initial={false}>
+                  {openSection === 'ingredients' && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      <div className="px-4 pb-3.5 pt-0.5 text-[13px] text-text-muted leading-relaxed whitespace-pre-line">
+                        {product.ingredients}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
+
+            {/* 5. Packaging & Safety */}
+            {(product.packaging || product.storage_safety) && (
+              <div className="transition-colors">
+                <button
+                  type="button"
+                  onClick={() => toggleSection('safety')}
+                  className="w-full flex items-center justify-between px-4 py-3 text-left font-medium text-sm hover:bg-secondary/25 transition-colors cursor-pointer select-none"
+                  aria-expanded={openSection === 'safety'}
+                >
+                  <div className="flex items-center gap-3 text-text font-semibold">
+                    <span className="w-7 h-7 rounded-lg bg-secondary/70 flex items-center justify-center text-brand-blue flex-shrink-0">
+                      <ShieldAlert size={15} />
+                    </span>
+                    <span className="text-[13.5px]">Packaging & Safety</span>
+                  </div>
+                  <ChevronDown
+                    size={16}
+                    className={`text-text-muted transition-transform duration-200 ease-out flex-shrink-0 ${
+                      openSection === 'safety' ? 'rotate-180 text-brand-blue' : ''
+                    }`}
+                  />
+                </button>
+                <AnimatePresence initial={false}>
+                  {openSection === 'safety' && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      <div className="px-4 pb-3.5 pt-0.5 space-y-2 text-[13px] text-text-muted leading-relaxed">
+                        {product.packaging && (
+                          <div>
+                            <strong className="text-text font-medium block mb-0.5">Packaging:</strong>
+                            <p>{product.packaging}</p>
+                          </div>
+                        )}
+                        {product.storage_safety && (
+                          <div>
+                            <strong className="text-text font-medium block mb-0.5">Storage & Safety:</strong>
+                            <p>{product.storage_safety}</p>
+                          </div>
+                        )}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
           </div>
 
           {/* Share */}
@@ -471,163 +604,6 @@ export default function ProductDetail({
             <Share2 size={16} />
             Share Product
           </button>
-        </div>
-      </div>
-
-      {/* ── Product Specifications & Veterinary Information Tabs ── */}
-      <div className="mt-12 glass p-6 md:p-8 rounded-3xl border border-white/40 space-y-6">
-        {/* Tab Navigation */}
-        <div className="flex items-center gap-2 overflow-x-auto border-b border-secondary/60 pb-3 no-scrollbar">
-          <button
-            onClick={() => setActiveTab('overview')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all whitespace-nowrap ${
-              activeTab === 'overview'
-                ? 'bg-accent text-white shadow-sm'
-                : 'text-text-muted hover:text-text hover:bg-secondary/40'
-            }`}
-          >
-            <FileText size={16} />
-            Product Overview
-          </button>
-
-          {product.ingredients && (
-            <button
-              onClick={() => setActiveTab('ingredients')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all whitespace-nowrap ${
-                activeTab === 'ingredients'
-                  ? 'bg-accent text-white shadow-sm'
-                  : 'text-text-muted hover:text-text hover:bg-secondary/40'
-              }`}
-            >
-              <FlaskConical size={16} />
-              Composition & Ingredients
-            </button>
-          )}
-
-          {product.indications && (
-            <button
-              onClick={() => setActiveTab('indications')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all whitespace-nowrap ${
-                activeTab === 'indications'
-                  ? 'bg-accent text-white shadow-sm'
-                  : 'text-text-muted hover:text-text hover:bg-secondary/40'
-              }`}
-            >
-              <Stethoscope size={16} />
-              Indications & Uses
-            </button>
-          )}
-
-          {product.directions && (
-            <button
-              onClick={() => setActiveTab('directions')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all whitespace-nowrap ${
-                activeTab === 'directions'
-                  ? 'bg-accent text-white shadow-sm'
-                  : 'text-text-muted hover:text-text hover:bg-secondary/40'
-              }`}
-            >
-              <Pill size={16} />
-              Directions & Dosage
-            </button>
-          )}
-
-          {(product.storage_safety || product.packaging) && (
-            <button
-              onClick={() => setActiveTab('safety')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all whitespace-nowrap ${
-                activeTab === 'safety'
-                  ? 'bg-accent text-white shadow-sm'
-                  : 'text-text-muted hover:text-text hover:bg-secondary/40'
-              }`}
-            >
-              <ShieldAlert size={16} />
-              Packaging & Safety
-            </button>
-          )}
-        </div>
-
-        {/* Tab Contents */}
-        <div className="min-h-[140px] pt-2">
-          {activeTab === 'overview' && (
-            <div className="space-y-4">
-              <h3 className="font-heading font-bold text-lg text-text flex items-center gap-2">
-                <Sparkles size={18} className="text-accent" /> Product Description
-              </h3>
-              <p className="text-sm text-text-muted leading-relaxed whitespace-pre-line">
-                {product.description || 'No additional description provided for this product.'}
-              </p>
-            </div>
-          )}
-
-          {activeTab === 'ingredients' && product.ingredients && (
-            <div className="space-y-4">
-              <h3 className="font-heading font-bold text-lg text-text flex items-center gap-2">
-                <FlaskConical size={18} className="text-accent" /> Key Ingredients & Formula Composition
-              </h3>
-              <div className="p-4 bg-secondary/30 rounded-2xl border border-secondary-alt/20">
-                <p className="text-sm text-text leading-relaxed whitespace-pre-line">
-                  {product.ingredients}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'indications' && product.indications && (
-            <div className="space-y-4">
-              <h3 className="font-heading font-bold text-lg text-text flex items-center gap-2">
-                <Stethoscope size={18} className="text-accent" /> Indications & Clinical Uses
-              </h3>
-              <div className="p-4 bg-secondary/30 rounded-2xl border border-secondary-alt/20">
-                <p className="text-sm text-text leading-relaxed whitespace-pre-line">
-                  {product.indications}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'directions' && product.directions && (
-            <div className="space-y-4">
-              <h3 className="font-heading font-bold text-lg text-text flex items-center gap-2">
-                <Pill size={18} className="text-accent" /> Directions for Use & Dosage Guide
-              </h3>
-              <div className="p-4 bg-secondary/30 rounded-2xl border border-secondary-alt/20">
-                <p className="text-sm text-text leading-relaxed whitespace-pre-line font-mono text-xs md:text-sm">
-                  {product.directions}
-                </p>
-              </div>
-              <p className="text-[11px] text-text-muted italic flex items-center gap-1.5">
-                <Info size={14} className="text-accent flex-shrink-0" />
-                Always consult your veterinarian for customized dosage based on your pet&apos;s specific health condition and body weight.
-              </p>
-            </div>
-          )}
-
-          {activeTab === 'safety' && (
-            <div className="grid grid-1 md:grid-2 gap-4">
-              {product.packaging && (
-                <div className="p-4 bg-secondary/30 rounded-2xl border border-secondary-alt/20 space-y-2">
-                  <h4 className="font-heading font-bold text-sm text-text flex items-center gap-2">
-                    <Package size={16} className="text-accent" /> Packaging & Presentation
-                  </h4>
-                  <p className="text-xs text-text-muted leading-relaxed">
-                    {product.packaging}
-                  </p>
-                </div>
-              )}
-
-              {product.storage_safety && (
-                <div className="p-4 bg-secondary/30 rounded-2xl border border-secondary-alt/20 space-y-2">
-                  <h4 className="font-heading font-bold text-sm text-text flex items-center gap-2">
-                    <ShieldAlert size={16} className="text-accent" /> Storage & Safety Precautions
-                  </h4>
-                  <p className="text-xs text-text-muted leading-relaxed">
-                    {product.storage_safety}
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
         </div>
       </div>
     </motion.div>
