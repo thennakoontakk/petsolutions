@@ -26,6 +26,8 @@ const inter = Inter({
   weight: ['300', '400', '500', '600', '700'],
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://petsolutions.lk';
+
 /* --------------------------------------------------------------------------
    Metadata & SEO
    -------------------------------------------------------------------------- */
@@ -50,10 +52,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'PetSolutions.lk' }],
   creator: 'PetSolutions.lk',
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://petsolutions.lk'),
-  alternates: {
-    canonical: '/',
-  },
+  metadataBase: new URL(siteUrl),
   openGraph: {
     type: 'website',
     locale: 'en_LK',
@@ -61,7 +60,7 @@ export const metadata: Metadata = {
     title: 'PetSolutions.lk — Premium Pet Care Products',
     description:
       'Sri Lanka\'s trusted online pet store. Shop premium food, treats, toys, and accessories for cats & dogs.',
-    url: 'https://petsolutions.lk',
+    url: siteUrl,
     images: [
       {
         url: '/logo-icon.png',
@@ -107,9 +106,9 @@ const organizationSchema = {
   '@type': 'PetStore',
   name: 'PetSolutions.lk',
   legalName: 'Guardian Agriculture (Pvt) Ltd',
-  url: 'https://petsolutions.lk',
-  logo: 'https://petsolutions.lk/logo-icon.png',
-  image: 'https://petsolutions.lk/logo-icon.png',
+  url: siteUrl,
+  logo: `${siteUrl}/logo-icon.png`,
+  image: `${siteUrl}/logo-icon.png`,
   description: "Sri Lanka's trusted online pet store for cats & dogs food, accessories, and veterinary products.",
   telephone: '+94777804175',
   email: 'info@petsolutions.lk',
@@ -129,12 +128,12 @@ const websiteSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: 'PetSolutions.lk',
-  url: 'https://petsolutions.lk',
+  url: siteUrl,
   potentialAction: {
     '@type': 'SearchAction',
     target: {
       '@type': 'EntryPoint',
-      urlTemplate: 'https://petsolutions.lk/products?q={search_term_string}',
+      urlTemplate: `${siteUrl}/products?search={search_term_string}`,
     },
     'query-input': 'required name=search_term_string',
   },

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Header from '@/components/layout/Header';
 import HeroBanner from '@/components/home/HeroBanner';
 import WeeklyDeals from '@/components/home/WeeklyDeals';
@@ -6,6 +7,21 @@ import BrandStory from '@/components/home/BrandStory';
 import Testimonials from '@/components/home/Testimonials';
 import NewsletterBanner from '@/components/home/NewsletterBanner';
 import Footer from '@/components/layout/Footer';
+
+export const revalidate = 300;
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    type: 'website',
+    url: '/',
+    title: 'PetSolutions.lk — Premium Pet Care Products',
+    description:
+      "Sri Lanka's trusted online pet store. Shop premium food, treats, toys, and veterinary essentials for cats & dogs.",
+  },
+};
 
 export default function Home() {
   return (

@@ -245,7 +245,7 @@ export default function CheckoutPage() {
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-white p-8 text-center rounded-2xl max-w-lg mx-auto space-y-6 flex flex-col items-center justify-center border border-secondary-alt/40 shadow-xl"
+            className="bg-white p-5 sm:p-8 text-center rounded-2xl max-w-lg mx-4 sm:mx-auto space-y-6 flex flex-col items-center justify-center border border-secondary-alt/40 shadow-xl"
           >
             <div className="p-4 bg-success-light text-success rounded-full ring-8 ring-success-light/40">
               <CheckCircle size={56} />
@@ -282,9 +282,9 @@ export default function CheckoutPage() {
                     {formatPrice(orderSuccess.total)}
                   </span>
                 </div>
-                <div className="flex justify-between pt-1">
-                  <span className="text-text-muted">Deliver to:</span>
-                  <span className="font-medium text-text text-right max-w-[220px] truncate">{formData.address}</span>
+                <div className="flex justify-between gap-2 pt-1">
+                  <span className="text-text-muted shrink-0">Deliver to:</span>
+                  <span className="font-medium text-text text-right max-w-[60%] truncate">{formData.address}</span>
                 </div>
               </div>
 
@@ -334,7 +334,7 @@ export default function CheckoutPage() {
               {/* Form container */}
               <form onSubmit={handleSubmitOrder} className="flex-1 w-full space-y-6">
                 {/* 1. Shipping Details */}
-                <div className="glass p-6 rounded-2xl space-y-4 border border-secondary-alt/40 bg-white">
+                <div className="glass p-4 sm:p-6 rounded-2xl space-y-4 border border-secondary-alt/40 bg-white">
                   <h3 className="font-heading font-bold text-base text-text border-b border-secondary/50 pb-2">
                     1. Shipping Information
                   </h3>
@@ -433,8 +433,8 @@ export default function CheckoutPage() {
                 </div>
 
                 {/* 2. Payment Method */}
-                <div className="glass p-6 rounded-2xl space-y-4 border border-secondary-alt/40 bg-white">
-                  <div className="flex items-center justify-between border-b border-secondary/50 pb-2">
+                <div className="glass p-4 sm:p-6 rounded-2xl space-y-4 border border-secondary-alt/40 bg-white">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-secondary/50 pb-2">
                     <h3 className="font-heading font-bold text-base text-text">
                       2. Payment Method
                     </h3>
@@ -525,7 +525,7 @@ export default function CheckoutPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="btn btn-primary w-full py-4 text-sm font-bold flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all cursor-pointer"
+                  className="btn btn-primary w-full py-3.5 px-4 min-h-[52px] h-auto whitespace-normal text-center leading-snug text-sm font-bold flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all cursor-pointer"
                 >
                   {isSubmitting ? (
                     <div className="flex items-center gap-2">
@@ -567,7 +567,7 @@ export default function CheckoutPage() {
               </form>
 
               {/* Order items preview sidebar */}
-              <aside className="w-full lg:w-96 flex-shrink-0 bg-white p-6 rounded-2xl space-y-4 border border-secondary-alt/40 shadow-sm sticky top-24">
+              <aside className="w-full lg:w-96 flex-shrink-0 bg-white p-4 sm:p-6 rounded-2xl space-y-4 border border-secondary-alt/40 shadow-sm lg:sticky lg:top-24">
                 <h3 className="font-heading font-bold text-base text-text border-b border-secondary/50 pb-2">
                   Order Summary
                 </h3>

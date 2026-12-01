@@ -329,7 +329,7 @@ export default function OrdersPage() {
               </div>
               Your Orders
             </h1>
-            <p className="text-text-muted text-sm mt-2 ml-[54px]">
+            <p className="text-text-muted text-sm mt-2 sm:ml-[54px]">
               Track deliveries, confirm receipts, and reorder your favorites.
             </p>
           </motion.div>
@@ -458,7 +458,7 @@ export default function OrdersPage() {
                   >
                     {/* ── Order Header ── */}
                     <div
-                      className="p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
+                      className="p-4 sm:p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
                       style={{
                         background: 'linear-gradient(to bottom, rgba(230,244,248,0.25), transparent)',
                         borderBottom: '1px solid var(--color-secondary)',
@@ -503,22 +503,22 @@ export default function OrdersPage() {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
-                        <div className="text-right">
+                      <div className="flex flex-wrap items-center gap-3 w-full md:w-auto justify-between md:justify-end">
+                        <div className="text-left md:text-right">
                           <p className="text-text-muted" style={{ fontSize: '10px', fontWeight: 500 }}>Total</p>
                           <p className="font-heading font-bold text-accent" style={{ fontSize: '16px' }}>
                             {formatPrice(order.total)}
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           {/* ✓ Mark as Received — only when shipped */}
                           {order.status === 'shipped' && (
                             <motion.button
                               onClick={() => handleMarkDelivered(order.id)}
                               disabled={markingDelivered[order.id]}
                               whileTap={{ scale: 0.97 }}
-                              className="inline-flex items-center gap-1.5 font-bold rounded-full cursor-pointer shadow-sm"
+                              className="inline-flex items-center gap-1.5 font-bold rounded-full cursor-pointer shadow-sm min-h-[36px]"
                               style={{
                                 fontSize: '11.5px',
                                 padding: '6px 14px',
@@ -551,7 +551,7 @@ export default function OrdersPage() {
                             onClick={() => handleReorder(order)}
                             disabled={reorderStatus[order.id]}
                             whileTap={{ scale: 0.97 }}
-                            className="inline-flex items-center gap-1.5 font-semibold rounded-full cursor-pointer"
+                            className="inline-flex items-center gap-1.5 font-semibold rounded-full cursor-pointer min-h-[36px]"
                             style={{
                               fontSize: '11.5px',
                               padding: '6px 14px',
@@ -582,7 +582,7 @@ export default function OrdersPage() {
 
                     {/* ── 4-Step Delivery Stepper ── */}
                     {!isCancelled && (
-                      <div className="px-5 py-4" style={{ background: 'rgba(254,252,243,0.4)' }}>
+                      <div className="px-4 sm:px-5 py-4" style={{ background: 'rgba(254,252,243,0.4)' }}>
                         <div className="flex items-center w-full">
                           {STEPPER_STEPS.map((step, i) => {
                             const isActive = i <= stepIndex;
@@ -699,7 +699,7 @@ export default function OrdersPage() {
                     )}
 
                     {/* ── Product Items Preview ── */}
-                    <div className="px-5 py-4">
+                    <div className="px-4 sm:px-5 py-4">
                       <div className="space-y-3">
                         {order.order_items.slice(0, 3).map((item) => {
                           const imageUrl = resolveItemImage(item);
@@ -813,7 +813,7 @@ export default function OrdersPage() {
                             className="overflow-hidden"
                           >
                             <div
-                              className="px-5 pb-5 space-y-4"
+                              className="px-4 sm:px-5 pb-5 space-y-4"
                               style={{ borderTop: '1px solid var(--color-secondary)' }}
                             >
                               {/* Extra items (beyond the 3 preview) */}

@@ -1,14 +1,22 @@
+import { cache } from 'react';
 import type { Metadata } from 'next';
 import { createClient } from '@supabase/supabase-js';
 import { resolveProductImage } from '@/lib/data/productImageMap';
 import type { Product } from '@/lib/types';
 import ProductDetailClient from './ProductDetailClient';
 
+export const revalidate = 300;
+
 interface ProductDetailPageProps {
   params: Promise<{ slug: string }>;
 }
 
-async function getProductBySlug(slug: string): Promise<Product | null> {
+function toAbsoluteUrl(url: string | null | undefined, siteUrl: string): string {
+  if (!url) return `${siteUrl}/logo-icon.png`;
+  return url.startsWith('http') ? url : `${siteUrl}${url.startsWith('/') ? '' : '/'}${url}`;
+}
+
+const getProductBySlug = cache(async (slug: string): Promise<Product | null> => {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -20,6 +28,7 @@ async function getProductBySlug(slug: string): Promise<Product | null> {
       .from('products')
       .select('*, categories(*), product_variants(*)')
       .eq('slug', slug)
+      .eq('is_active', true)
       .single();
 
     if (error || !data) return null;
@@ -35,19 +44,23 @@ async function getProductBySlug(slug: string): Promise<Product | null> {
     console.error('Error fetching product in getProductBySlug:', err);
     return null;
   }
-}
+});
 
 export async function generateMetadata({ params }: ProductDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://petsolutions.lk';
-  const productUrl = `${siteUrl}/products/${slug}`;
+  const productUrl = `${siteUrl}/products/${encodeURIComponent(slug)}`;
 
   if (!product) {
     return {
-      title: 'Product Details | PetSolutions.lk',
+      title: 'Product Details',
       description: 'Discover premium pet supplies, dog and cat foods, supplements, and veterinary essentials at PetSolutions.lk in Sri Lanka.',
+      robots: {
+        index: false,
+        follow: true,
+      },
     };
   }
 
@@ -60,10 +73,10 @@ export async function generateMetadata({ params }: ProductDetailPageProps): Prom
     ? `${cleanDescription}... Fast islandwide delivery in Sri Lanka.`
     : `Buy ${product.name} online at PetSolutions.lk. Fast doorstep delivery islandwide across Sri Lanka.`;
 
-  const imageUrl = product.image_url || `${siteUrl}/logo-icon.png`;
+  const imageUrl = toAbsoluteUrl(product.image_url, siteUrl);
 
   return {
-    title: `${product.name} | PetSolutions.lk`,
+    title: product.name,
     description,
     alternates: {
       canonical: productUrl,
@@ -98,7 +111,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
   const product = await getProductBySlug(slug);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://petsolutions.lk';
-  const productUrl = `${siteUrl}/products/${slug}`;
+  const productUrl = `${siteUrl}/products/${encodeURIComponent(slug)}`;
 
   // Find lowest price and stock status
   const activeVariants = (product?.variants || []).filter((v) => v.is_active !== false);
@@ -106,18 +119,29 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
     ? Math.min(...activeVariants.map((v) => v.price))
     : 0;
   const inStock = activeVariants.some((v) => (v.stock ?? 1) > 0);
+  const primarySku = activeVariants.find((v) => v.sku)?.sku || product?.id;
+  const productImages = product
+    ? Array.from(
+        new Set(
+          [product.image_url, ...(product.images || [])]
+            .filter(Boolean)
+            .map((img) => toAbsoluteUrl(img, siteUrl))
+        )
+      )
+    : [];
 
   const productJsonLd = product
     ? {
         '@context': 'https://schema.org',
         '@type': 'Product',
         name: product.name,
-        image: product.image_url || `${siteUrl}/logo-icon.png`,
+        image: productImages.length > 0 ? productImages : [`${siteUrl}/logo-icon.png`],
         description: product.description || product.name,
-        sku: product.id,
+        sku: primarySku,
+        ...(product.category?.name ? { category: product.category.name } : {}),
         brand: {
           '@type': 'Brand',
-          name: 'PetSolutions.lk',
+          name: product.brand || 'PetSolutions.lk',
         },
         offers: {
           '@type': 'Offer',

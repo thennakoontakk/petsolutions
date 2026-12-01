@@ -217,9 +217,9 @@ export default function Header() {
               onClick={() => setIsMobileNavOpen(true)}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.93 }}
-              className="btn btn-icon btn-ghost p-1.5 desktop-hidden flex-shrink-0"
+              className="btn btn-icon btn-ghost desktop-hidden flex-shrink-0 min-w-[44px] min-h-[44px]"
               aria-label="Open navigation menu"
-              style={{ color: 'var(--color-text)', padding: '6px' }}
+              style={{ color: 'var(--color-text)', padding: '10px' }}
             >
               <Menu size={22} />
             </motion.button>

@@ -412,7 +412,7 @@ export default function Footer() {
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px', fontWeight: 500, color: '#4F5952' }}>
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px', fontSize: '11px', fontWeight: 500, color: '#4F5952' }}>
             <span>Hotline: <a href={`tel:${hotline}`} style={{ color: '#28593E', fontWeight: 700 }}>{hotline}</a></span>
             <span style={{ color: '#CBD4CD' }}>·</span>
             <span>Daily 8:30 AM – 8:30 PM</span>

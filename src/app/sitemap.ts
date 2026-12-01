@@ -3,6 +3,8 @@ import { createClient } from '@supabase/supabase-js';
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://petsolutions.lk';
 
+export const revalidate = 3600;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const currentDate = new Date();
 
@@ -50,6 +52,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly',
       priority: 0.6,
     },
+    {
+      url: `${baseUrl}/cookie-policy`,
+      lastModified: currentDate,
+      changeFrequency: 'monthly',
+      priority: 0.5,
+    },
   ];
 
   // 2. Fetch dynamic products & categories from Supabase
@@ -73,24 +81,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         productEntries = products
           .filter((p) => p.slug)
           .map((p) => ({
-            url: `${baseUrl}/products/${p.slug}`,
+            url: `${baseUrl}/products/${encodeURIComponent(p.slug)}`,
             lastModified: p.updated_at ? new Date(p.updated_at) : currentDate,
             changeFrequency: 'weekly' as const,
             priority: 0.85,
           }));
       }
 
-      // Fetch categories
+      // Fetch categories (categories table uses created_at)
       const { data: categories } = await supabase
         .from('categories')
-        .select('slug, updated_at');
+        .select('slug, created_at');
 
       if (categories && categories.length > 0) {
         categoryEntries = categories
           .filter((c) => c.slug)
           .map((c) => ({
-            url: `${baseUrl}/products?category=${c.slug}`,
-            lastModified: c.updated_at ? new Date(c.updated_at) : currentDate,
+            url: `${baseUrl}/products?category=${encodeURIComponent(c.slug)}`,
+            lastModified: c.created_at ? new Date(c.created_at) : currentDate,
             changeFrequency: 'weekly' as const,
             priority: 0.8,
           }));

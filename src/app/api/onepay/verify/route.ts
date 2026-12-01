@@ -3,15 +3,18 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { verifyOnePayTransaction } from '@/lib/onepay';
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /**
  * Verifies payment status for an order belonging to the authenticated user.
  * Called by /checkout/payment-result after OnePay redirects the customer back.
  */
 export async function GET(request: NextRequest) {
   try {
-    const orderId = request.nextUrl.searchParams.get('orderId');
-    if (!orderId) {
-      return NextResponse.json({ error: 'Missing orderId' }, { status: 400 });
+    const orderId = request.nextUrl.searchParams.get('orderId')?.trim();
+    if (!orderId || !UUID_REGEX.test(orderId)) {
+      return NextResponse.json({ error: 'Invalid or missing orderId' }, { status: 400 });
     }
 
     const supabase = await createServerSupabaseClient();
@@ -40,7 +43,11 @@ export async function GET(request: NextRequest) {
     if (order.payment_status === 'pending' && order.payment_reference) {
       try {
         const verified = await verifyOnePayTransaction(order.payment_reference);
-        if (verified.isPaid) {
+        const amountMatches =
+          verified.amount === undefined ||
+          Math.abs(verified.amount - Number(order.total)) <= 1;
+
+        if (verified.isPaid && amountMatches) {
           await admin
             .from('orders')
             .update({

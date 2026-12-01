@@ -3,24 +3,30 @@ import { MetadataRoute } from 'next';
 export default function robots(): MetadataRoute.Robots {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://petsolutions.lk';
 
+  const disallowedPaths = [
+    '/admin',
+    '/admin/*',
+    '/cart',
+    '/cart/*',
+    '/checkout',
+    '/checkout/*',
+    '/orders',
+    '/orders/*',
+    '/auth/*',
+    '/api/*',
+  ];
+
   return {
     rules: [
       {
         userAgent: '*',
         allow: '/',
-        disallow: [
-          '/admin',
-          '/admin/*',
-          '/cart',
-          '/checkout',
-          '/auth/*',
-          '/api/*',
-        ],
+        disallow: disallowedPaths,
       },
       {
         userAgent: 'Googlebot',
         allow: '/',
-        disallow: ['/admin', '/admin/*', '/cart', '/checkout', '/auth/*'],
+        disallow: disallowedPaths,
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

@@ -11,14 +11,41 @@ interface CreatePaymentBody {
   phone: string;
   address: string;
   notes?: string;
-  clientDeals?: Record<
-    string,
-    {
-      applied_deal_price?: number | null;
-      deal_type?: string | null;
-      deal_label?: string | null;
+}
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function resolveSafeOrigin(request: NextRequest): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured) {
+    try {
+      const parsed = new URL(configured);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+        return parsed.origin;
+      }
+    } catch {
+      // Ignore invalid env URL and fall through
     }
-  >;
+  }
+
+  const reqOrigin = request.nextUrl.origin;
+  try {
+    const parsed = new URL(reqOrigin);
+    const host = parsed.hostname.toLowerCase();
+    const isAllowed =
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === 'petsolutions.lk' ||
+      host.endsWith('.petsolutions.lk') ||
+      host.endsWith('.vercel.app');
+    if (isAllowed && (parsed.protocol === 'https:' || parsed.protocol === 'http:')) {
+      return parsed.origin;
+    }
+  } catch {
+    // Fall through to canonical domain
+  }
+
+  return 'https://www.petsolutions.lk';
 }
 
 export async function POST(request: NextRequest) {
@@ -36,16 +63,41 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = (await request.json()) as CreatePaymentBody;
-    const name = (body.name || '').trim();
-    const phone = (body.phone || '').trim();
-    const address = (body.address || '').trim();
-    const email = (body.email || user.email || '').trim();
-    const notes = (body.notes || '').trim();
+    const rawBody = await request.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+      return NextResponse.json(
+        { error: 'Invalid request body.' },
+        { status: 400 }
+      );
+    }
 
-    if (name.length < 3 || phone.replace(/[^\d]/g, '').length < 9 || address.length < 8) {
+    const body = rawBody as Partial<CreatePaymentBody>;
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+    const address = typeof body.address === 'string' ? body.address.trim() : '';
+    const rawEmail = typeof body.email === 'string' ? body.email.trim() : '';
+    const email = rawEmail || (user.email || '').trim();
+    const notes = typeof body.notes === 'string' ? body.notes.trim() : '';
+
+    const phoneDigits = phone.replace(/[^\d]/g, '');
+    if (
+      name.length < 3 ||
+      name.length > 120 ||
+      phoneDigits.length < 9 ||
+      phoneDigits.length > 15 ||
+      address.length < 8 ||
+      address.length > 500 ||
+      notes.length > 1000
+    ) {
       return NextResponse.json(
         { error: 'Invalid shipping details provided.' },
+        { status: 400 }
+      );
+    }
+
+    if (email && (email.length > 254 || !EMAIL_REGEX.test(email))) {
+      return NextResponse.json(
+        { error: 'Invalid email address provided.' },
         { status: 400 }
       );
     }
@@ -105,7 +157,25 @@ export async function POST(request: NextRequest) {
     let subtotal = 0;
     let promotionalDiscount = 0;
 
-    const preparedItems = (cartRows as unknown as CartItem[]).map((row) => {
+    const typedCartRows = cartRows as unknown as CartItem[];
+    for (const row of typedCartRows) {
+      if (!row.variant || !Number.isInteger(row.quantity) || row.quantity <= 0) {
+        return NextResponse.json(
+          { error: 'Cart contains an invalid item or quantity.' },
+          { status: 400 }
+        );
+      }
+      if (typeof row.variant.stock === 'number' && row.variant.stock < row.quantity) {
+        return NextResponse.json(
+          {
+            error: `Insufficient stock for ${row.variant.product?.name || 'selected item'}.`,
+          },
+          { status: 400 }
+        );
+      }
+    }
+
+    const preparedItems = typedCartRows.map((row) => {
       const productId = row.variant?.product?.id;
       const activeOffer = productId ? offerByProduct.get(productId) : undefined;
 
@@ -181,12 +251,8 @@ export async function POST(request: NextRequest) {
     }
 
     // 3. Request OnePay checkout link
-    const origin =
-      process.env.NEXT_PUBLIC_SITE_URL ||
-      request.headers.get('origin') ||
-      `https://${request.headers.get('host')}`;
-
-    const redirectUrl = `${origin.replace(/\/$/, '')}/checkout/payment-result?orderId=${orderData.id}`;
+    const origin = resolveSafeOrigin(request);
+    const redirectUrl = `${origin}/checkout/payment-result?orderId=${orderData.id}`;
 
     try {
       const onePaySession = await createOnePayCheckoutLink({
@@ -211,20 +277,22 @@ export async function POST(request: NextRequest) {
         redirectUrl: onePaySession.redirectUrl,
       });
     } catch (gatewayErr: unknown) {
+      console.error('OnePay gateway error:', gatewayErr);
       await admin
         .from('orders')
         .update({ payment_status: 'failed', status: 'cancelled' })
         .eq('id', orderData.id);
 
-      const message =
-        gatewayErr instanceof Error
-          ? gatewayErr.message
-          : 'Failed to connect to OnePay payment gateway.';
-      return NextResponse.json({ error: message }, { status: 502 });
+      return NextResponse.json(
+        { error: 'Failed to connect to OnePay payment gateway. Please try again.' },
+        { status: 502 }
+      );
     }
   } catch (err: unknown) {
     console.error('OnePay create-payment error:', err);
-    const message = err instanceof Error ? err.message : 'Internal server error';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Unable to initialize payment. Please try again.' },
+      { status: 500 }
+    );
   }
 }

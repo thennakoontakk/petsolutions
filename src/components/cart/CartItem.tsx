@@ -124,10 +124,10 @@ export default function CartItem({ item, mode = 'compact' }: CartItemProps) {
             )}
           </div>
 
-          <div className="flex flex-col items-end gap-0.5 flex-shrink-0 text-right">
+          <div className="flex flex-col items-start sm:items-end gap-0.5 flex-shrink-0 text-left sm:text-right">
             {lineDiscount > 0 ? (
               <>
-                <div className="flex items-baseline gap-2 justify-end">
+                <div className="flex items-baseline gap-2 justify-start sm:justify-end">
                   <span
                     className="font-heading font-extrabold"
                     style={{
@@ -182,10 +182,9 @@ export default function CartItem({ item, mode = 'compact' }: CartItemProps) {
             }}
           >
             <button
-              className="btn btn-ghost btn-sm btn-icon"
+              className="btn btn-ghost btn-sm btn-icon min-w-[36px] min-h-[36px] sm:min-w-[32px] sm:min-h-[32px] p-2 sm:p-1.5"
               onClick={() => updateQuantity(item.variant_id, item.quantity - 1)}
               aria-label="Decrease quantity"
-              style={{ padding: 'var(--space-1)' }}
             >
               <Minus size={14} />
             </button>
@@ -203,10 +202,9 @@ export default function CartItem({ item, mode = 'compact' }: CartItemProps) {
               </motion.span>
             </AnimatePresence>
             <button
-              className="btn btn-ghost btn-sm btn-icon"
+              className="btn btn-ghost btn-sm btn-icon min-w-[36px] min-h-[36px] sm:min-w-[32px] sm:min-h-[32px] p-2 sm:p-1.5"
               onClick={() => updateQuantity(item.variant_id, item.quantity + 1)}
               aria-label="Increase quantity"
-              style={{ padding: 'var(--space-1)' }}
             >
               <Plus size={14} />
             </button>
@@ -214,12 +212,12 @@ export default function CartItem({ item, mode = 'compact' }: CartItemProps) {
 
           {/* Remove */}
           <motion.button
-            className="btn btn-ghost btn-sm btn-icon"
+            className="btn btn-ghost btn-sm btn-icon min-w-[36px] min-h-[36px] sm:min-w-[32px] sm:min-h-[32px] p-2 sm:p-1.5"
             onClick={() => removeItem(item.variant_id)}
             aria-label="Remove item"
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
-            style={{ color: 'var(--color-error)', padding: 'var(--space-1)' }}
+            style={{ color: 'var(--color-error)' }}
           >
             <Trash2 size={16} />
           </motion.button>

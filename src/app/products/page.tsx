@@ -127,7 +127,16 @@ function ProductsContent() {
     });
   }, [searchParams]);
 
-  const searchQuery = searchParams.get('search') || '';
+  const searchQuery = searchParams.get('search') || searchParams.get('q') || '';
+
+  // Keep browser document title aligned with active catalog filters
+  useEffect(() => {
+    const parts: string[] = [];
+    if (searchQuery) parts.push(`Search: "${searchQuery}"`);
+    else if (filters.petType && filters.petType !== 'All') parts.push(`${filters.petType} Products`);
+    else parts.push('Our Products');
+    document.title = `${parts.join(' - ')} | PetSolutions.lk`;
+  }, [searchQuery, filters.petType]);
 
   // Apply filters
   useEffect(() => {

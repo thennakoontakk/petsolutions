@@ -123,7 +123,7 @@ export default function CartPage() {
       <Header />
       <main className="min-h-[80vh] py-6 md:py-10 bg-[#FEFCF3]">
         <div className="container mx-auto px-4 max-w-6xl">
-          <div className="flex items-center gap-3 mb-6">
+          <div className="flex flex-wrap items-center gap-3 mb-6">
             <h1 className="font-heading font-extrabold text-2xl md:text-3xl text-[#1A1A2E]">
               Your Shopping Cart
             </h1>
@@ -140,7 +140,7 @@ export default function CartPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
-              className="bg-white p-8 sm:p-12 text-center rounded-3xl max-w-2xl mx-auto border border-[#BDDFEA]/80 shadow-sm flex flex-col items-center justify-center"
+              className="bg-white p-5 sm:p-12 text-center rounded-3xl max-w-2xl mx-auto border border-[#BDDFEA]/80 shadow-sm flex flex-col items-center justify-center"
             >
               <SleepingPetIllustration />
 

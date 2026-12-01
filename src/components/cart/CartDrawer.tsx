@@ -102,8 +102,9 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 whileHover={{ scale: 1.08 }}
                 whileTap={{ scale: 0.93 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-                className="p-2 hover:bg-secondary/40 rounded-full transition-colors"
+                className="p-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-secondary/40 rounded-full transition-colors"
                 style={{ color: 'var(--color-text-muted)' }}
+                aria-label="Close cart"
               >
                 <X size={20} />
               </motion.button>
@@ -197,7 +198,7 @@ export default function CartDrawer({ isOpen, onClose }: CartDrawerProps) {
                 <p className="text-xs text-muted">
                   Shipping and taxes are calculated at checkout.
                 </p>
-                <div className="grid grid-2 gap-3 flex">
+                <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={onClose}
                     className="btn btn-outline w-full"

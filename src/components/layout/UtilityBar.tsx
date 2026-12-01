@@ -126,7 +126,7 @@ export default function UtilityBar({ initialVisible = true, onClose }: UtilityBa
           <button
             type="button"
             onClick={handleClose}
-            className="p-1 rounded-full hover:bg-black/10 transition-colors flex items-center justify-center text-[#1A1A2E]"
+            className="p-2 min-w-[36px] min-h-[34px] rounded-full hover:bg-black/10 transition-colors flex items-center justify-center text-[#1A1A2E]"
             aria-label="Dismiss announcement ribbon"
             title="Dismiss Announcement"
           >

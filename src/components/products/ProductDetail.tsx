@@ -268,7 +268,7 @@ export default function ProductDetail({
           <h1
             className="font-heading font-bold"
             style={{
-              fontSize: 'var(--text-3xl)',
+              fontSize: 'clamp(1.5rem, 1.15rem + 1.8vw, var(--text-3xl))',
               lineHeight: 1.2,
               color: 'var(--color-text)',
             }}
@@ -330,7 +330,7 @@ export default function ProductDetail({
           )}
 
           {/* Quantity & Add to Cart Action Row */}
-          <div className="flex items-center gap-3 pt-1">
+          <div className="flex items-center gap-2.5 sm:gap-3 pt-1">
             <div
               className="flex items-center h-[48px] border border-secondary-alt/30"
               style={{
@@ -371,7 +371,7 @@ export default function ProductDetail({
               </button>
             </div>
 
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <AddToCartButton
                 variantId={selectedVariant?.id ?? ''}
                 quantity={quantity}
