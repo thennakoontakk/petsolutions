@@ -88,6 +88,9 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
+  verification: {
+    google: 'PWUXoe481Ts72PZkqDPB5v_QWIi7wMBBCMrWAnCU2cU',
+  },
   icons: {
     icon: [
       { url: '/logo-icon.png' },
