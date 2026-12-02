@@ -279,8 +279,13 @@ export async function POST(request: NextRequest) {
         .update({ payment_status: 'failed', status: 'cancelled' })
         .eq('id', orderData.id);
 
+      const gatewayMsg =
+        gatewayErr instanceof Error && gatewayErr.message
+          ? gatewayErr.message
+          : 'Failed to connect to OnePay payment gateway. Please try again.';
+
       return NextResponse.json(
-        { error: 'Failed to connect to OnePay payment gateway. Please try again.' },
+        { error: gatewayMsg },
         { status: 502 }
       );
     }
