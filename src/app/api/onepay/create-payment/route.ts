@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { getAuthenticatedUser } from '@/lib/supabase/server';
 import { createAdminSupabaseClient } from '@/lib/supabase/admin';
 import { createOnePayCheckoutLink } from '@/lib/onepay';
 import { calculateLineItemPricing } from '@/lib/utils/dealPricing';
@@ -50,11 +50,7 @@ function resolveSafeOrigin(request: NextRequest): string {
 
 export async function POST(request: NextRequest) {
   try {
-    const supabase = await createServerSupabaseClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
+    const { user, error: authError } = await getAuthenticatedUser(request);
 
     if (authError || !user) {
       return NextResponse.json(
@@ -102,8 +98,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const admin = createAdminSupabaseClient();
+
     // Fetch authoritative cart items and current DB prices
-    const { data: cartRows, error: cartError } = await supabase
+    const { data: cartRows, error: cartError } = await admin
       .from('cart_items')
       .select(
         `
@@ -139,7 +137,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Fetch active offers from DB so deal pricing is verified server-side
-    const { data: activeOffers } = await supabase
+    const { data: activeOffers } = await admin
       .from('offers')
       .select('product_id, offer_label, deal_price, is_active')
       .eq('is_active', true);
@@ -210,8 +208,6 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-
-    const admin = createAdminSupabaseClient();
 
     // 1. Create pending card order
     const { data: orderData, error: orderError } = await admin

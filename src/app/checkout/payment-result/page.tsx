@@ -8,6 +8,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { useCart } from '@/lib/hooks/useCart';
 import { formatPrice } from '@/lib/utils/formatPrice';
+import { createBrowserClient } from '@/lib/supabase/client';
 
 interface VerifiedOrder {
   id: string;
@@ -40,7 +41,18 @@ function PaymentResultContent() {
     setLoading(true);
     setError(null);
     try {
+      const supabase = createBrowserClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      const headers: Record<string, string> = {};
+      if (session?.access_token) {
+        headers.Authorization = `Bearer ${session.access_token}`;
+      }
+
       const res = await fetch(`/api/onepay/verify?orderId=${encodeURIComponent(orderId)}`, {
+        headers,
         cache: 'no-store',
       });
       const json = await res.json();

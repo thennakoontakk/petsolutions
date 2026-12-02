@@ -1,5 +1,6 @@
 import { createServerClient as createSSRServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import type { NextRequest } from 'next/server';
 import { resolveProductImage } from '@/lib/data/productImageMap';
 
 /**
@@ -69,5 +70,33 @@ export async function createServerSupabaseClient() {
   } as any;
 
   return rawClient;
+}
+
+/**
+ * Resolves the authenticated Supabase user from either a Bearer token header
+ * (used when the browser client stores sessions in localStorage) or SSR cookies.
+ */
+export async function getAuthenticatedUser(request: NextRequest) {
+  const supabase = await createServerSupabaseClient();
+  const authHeader = request.headers.get('authorization');
+  const bearerToken = authHeader?.startsWith('Bearer ')
+    ? authHeader.slice(7).trim()
+    : '';
+
+  if (bearerToken) {
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser(bearerToken);
+    if (!error && user) {
+      return { user, error: null };
+    }
+  }
+
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+  return { user, error };
 }
 
