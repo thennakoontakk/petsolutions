@@ -131,7 +131,7 @@ export default function ProductCard({
           boxShadow: '0 20px 35px -8px rgba(26, 26, 46, 0.12)',
         }}
         transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-        className="group relative flex flex-col h-full min-w-0 bg-white border border-[#BDDFEA]/60 transition-all duration-300 rounded-[20px] sm:rounded-[28px] p-3 sm:p-4"
+        className="product-card-surface group relative flex flex-col h-full min-w-0 bg-white border border-[#BDDFEA]/60 transition-all duration-300"
         style={{
           boxShadow:
             '0 8px 24px -4px rgba(26, 26, 46, 0.06), 0 2px 6px rgba(26, 26, 46, 0.03)',
@@ -139,7 +139,7 @@ export default function ProductCard({
       >
         {/* 1. Image Container with Floating Wishlist Heart */}
         <div
-          className="relative w-full overflow-hidden shrink-0 rounded-2xl sm:rounded-[20px]"
+          className="product-card-stage relative w-full overflow-hidden shrink-0"
           style={{
             aspectRatio: '1 / 1',
             backgroundColor: '#F8F9FA',
@@ -155,11 +155,7 @@ export default function ProductCard({
                 alt={product.name}
                 fill
                 sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                className="object-contain group-hover/img:scale-105 transition-transform duration-300"
-                style={{
-                  padding: '10px',
-                  borderRadius: '20px',
-                }}
+                className="product-card-img object-contain group-hover/img:scale-105 transition-transform duration-300"
                 loading="lazy"
               />
             ) : (
@@ -190,7 +186,7 @@ export default function ProductCard({
         </div>
 
         {/* 2. Product Information */}
-        <div style={{ marginTop: '14px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+        <div className="product-card-body" style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
           {/* Title */}
           <Link href={`/products/${product.slug}`} style={{ display: 'block' }}>
             <h3

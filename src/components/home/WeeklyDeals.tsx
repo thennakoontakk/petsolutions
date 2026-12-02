@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Flame, ShoppingCart, Clock, ChevronRight, Loader2, Sparkles } from 'lucide-react';
@@ -11,6 +11,45 @@ import { PRODUCT_IMAGE_MAP, OLD_IMAGE_PATH_MAP } from '@/lib/data/productImageMa
 import { useCart } from '@/lib/hooks/useCart';
 import { toast } from 'sonner';
 import type { Product, WeeklyDealItem, WeeklyDealsConfig, CartItemDealMetadata } from '@/lib/types';
+
+/** Scrolls pill/badge text smoothly left-to-right only when it overflows its container */
+function ScrollingPillText({ text }: { text: string }) {
+  const clipRef = useRef<HTMLSpanElement | null>(null);
+  const trackRef = useRef<HTMLSpanElement | null>(null);
+  const [overflowPx, setOverflowPx] = useState(0);
+
+  useEffect(() => {
+    const clip = clipRef.current;
+    const track = trackRef.current;
+    if (!clip || !track) return;
+
+    const measure = () => {
+      const diff = Math.ceil(track.scrollWidth - clip.clientWidth);
+      setOverflowPx(diff > 2 ? diff : 0);
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(clip);
+    return () => ro.disconnect();
+  }, [text]);
+
+  return (
+    <span ref={clipRef} className="wd-marquee-clip">
+      <span
+        ref={trackRef}
+        className={`wd-marquee-track${overflowPx > 0 ? ' is-overflowing' : ''}`}
+        style={
+          overflowPx > 0
+            ? ({ '--marquee-dist': `${overflowPx}px` } as React.CSSProperties)
+            : undefined
+        }
+      >
+        {text}
+      </span>
+    </span>
+  );
+}
 
 interface PopulatedDeal {
   deal: WeeklyDealItem;
@@ -389,9 +428,11 @@ export default function WeeklyDeals() {
 
                       {/* Offer callout — exactly the label typed in the admin console */}
                       {deal.offer_label && (
-                        <span className="wd-offer">
+                        <span
+                          className={`wd-offer${discountPercent === null ? ' wd-offer--wide' : ''}`}
+                        >
                           <Flame size={9} style={{ fill: '#FFD84D', flexShrink: 0 }} />
-                          <span>{deal.offer_label}</span>
+                          <ScrollingPillText text={deal.offer_label} />
                         </span>
                       )}
 
@@ -425,7 +466,7 @@ export default function WeeklyDeals() {
                       {deal.promo_subtext && (
                         <p className="wd-promo">
                           <Sparkles size={9} style={{ flexShrink: 0 }} />
-                          <span>{deal.promo_subtext}</span>
+                          <ScrollingPillText text={deal.promo_subtext} />
                         </p>
                       )}
 

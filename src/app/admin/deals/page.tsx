@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   Flame,
   Plus,
@@ -11,7 +12,7 @@ import {
   ArrowUp,
   ArrowDown,
   Sparkles,
-  CheckCircle,
+  CheckCircle2,
   ToggleLeft,
   ToggleRight,
   Package,
@@ -20,10 +21,12 @@ import {
   Percent,
   Eye,
   ShoppingCart,
+  ExternalLink,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { createBrowserClient } from '@/lib/supabase/client';
 import { formatPrice, formatPriceShort } from '@/lib/utils/formatPrice';
+import '@/app/weekly-deals.css';
 import type { Product, WeeklyDealItem, WeeklyDealsConfig } from '@/lib/types';
 
 const PRESET_OFFER_LABELS = [
@@ -96,7 +99,7 @@ export default function AdminDealsPage() {
           .from('store_settings')
           .select('value, is_enabled')
           .eq('key', 'weekly_deals')
-          .single();
+          .maybeSingle();
 
         if (settingData) {
           setIsEnabled(settingData.is_enabled !== false);
@@ -269,50 +272,169 @@ export default function AdminDealsPage() {
     );
   });
 
+  const customPriceCount = dealProductsWithMeta.filter(
+    ({ deal }) => deal.deal_price && deal.deal_price > 0
+  ).length;
+
   return (
-    <div className="space-y-8 pb-16 max-w-6xl mx-auto">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-heading font-black text-2xl sm:text-3xl text-text flex items-center gap-2.5">
-            <Flame className="text-error" /> Weekly Deals & Advertising Offers
-          </h1>
-          <p className="text-xs text-text-muted mt-1 max-w-2xl">
-            Curate products, specify custom promotion badges (e.g. &ldquo;Buy 1 get 2 FREE&rdquo;),
-            deal prices, and reorder the smooth left-to-right carousel displayed on the homepage.
-          </p>
+    <div className="space-y-6 pb-20">
+      {/* 1. Executive Top Header Banner (matches Admin Categories / Products) */}
+      <div className="admin-hero-banner">
+        <div className="admin-hero-content">
+          <div className="admin-hero-icon" style={{ background: '#FFF1F2', color: '#E11D48', borderColor: '#FECDD3' }}>
+            <Flame size={24} />
+          </div>
+          <div>
+            <div className="admin-hero-title-row">
+              <h1 className="admin-hero-title">Weekly Deals &amp; Offers</h1>
+              <span className="admin-hero-badge">
+                {dealProductsWithMeta.length} Curated
+              </span>
+            </div>
+            <p className="admin-hero-subtitle">
+              Curate products, customize promotional badges (e.g. &ldquo;Buy 1 get 2 FREE&rdquo;), set deal prices, and reorder the homepage carousel.
+            </p>
+          </div>
         </div>
 
-        <button
-          onClick={handleSave}
-          disabled={saving}
-          className="btn btn-primary text-xs font-black py-2.5 px-6 flex items-center gap-2 shadow-md hover:shadow-lg self-start sm:self-auto cursor-pointer"
+        <div className="admin-hero-actions">
+          <Link
+            href="/#weekly-deals"
+            target="_blank"
+            className="btn btn-outline btn-sm"
+            style={{
+              height: '38px',
+              padding: '0 14px',
+              borderRadius: '12px',
+              fontSize: '12px',
+              fontWeight: 600,
+              gap: '6px',
+            }}
+          >
+            <span>Live Storefront</span>
+            <ExternalLink size={13} />
+          </Link>
+
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving}
+            className="btn btn-primary btn-sm cursor-pointer"
+            style={{
+              height: '38px',
+              padding: '0 16px',
+              borderRadius: '12px',
+              fontSize: '12px',
+              fontWeight: 700,
+              backgroundColor: hasUnsavedChanges ? '#FFC800' : '#1A1A2E',
+              color: hasUnsavedChanges ? '#1A1A2E' : '#FFFFFF',
+              border: '1.5px solid rgba(255, 200, 0, 0.45)',
+              boxShadow: '0 2px 8px rgba(26, 26, 46, 0.15)',
+              gap: '6px',
+            }}
+          >
+            {saving ? (
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current" />
+            ) : (
+              <>
+                <Save size={15} />
+                <span>{hasUnsavedChanges ? 'Save & Publish Changes' : 'Save & Publish Deals'}</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* 2. Interactive KPI Metric Cards */}
+      <div className="admin-kpi-grid">
+        <div className="admin-kpi-card active">
+          <div className="admin-kpi-header">
+            <span>Curated Deals</span>
+            <Flame size={15} className="text-text-muted" />
+          </div>
+          <div className="admin-kpi-value">{dealProductsWithMeta.length}</div>
+          <div className="admin-kpi-footer">Active in homepage carousel</div>
+        </div>
+
+        <div
+          onClick={() => {
+            setIsEnabled(!isEnabled);
+            setHasUnsavedChanges(true);
+          }}
+          className="admin-kpi-card"
         >
-          {saving ? (
-            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
-          ) : (
-            <>
-              <Save size={15} /> Save & Publish Deals
-            </>
-          )}
-        </button>
+          <div className="admin-kpi-header">
+            <span>Section Visibility</span>
+            <span
+              className={`status-dot ${isEnabled ? 'status-dot-emerald' : 'status-dot-rose'}`}
+            ></span>
+          </div>
+          <div
+            className="admin-kpi-value"
+            style={{ color: isEnabled ? '#059669' : '#64748B' }}
+          >
+            {isEnabled ? 'Live' : 'Hidden'}
+          </div>
+          <div className="admin-kpi-footer">Click to toggle on storefront</div>
+        </div>
+
+        <div className="admin-kpi-card">
+          <div className="admin-kpi-header">
+            <span>Discounted Items</span>
+            <Percent size={15} className="text-text-muted" />
+          </div>
+          <div className="admin-kpi-value" style={{ color: '#E11D48' }}>
+            {customPriceCount}
+          </div>
+          <div className="admin-kpi-footer">With custom deal price</div>
+        </div>
+
+        <div className="admin-kpi-card">
+          <div className="admin-kpi-header">
+            <span>Available Catalog</span>
+            <Package size={15} className="text-text-muted" />
+          </div>
+          <div className="admin-kpi-value text-accent">{filteredCatalog.length}</div>
+          <div className="admin-kpi-footer">Products ready to feature</div>
+        </div>
       </div>
 
       {loading ? (
-        <div className="py-16 text-center text-xs text-text-muted">
+        <div className="admin-table-container p-12 text-center text-xs text-text-muted">
           Loading Weekly Deals Configuration...
         </div>
       ) : (
-        <div className="space-y-8">
-          
+        <div className="space-y-6">
           {/* ================================================================
               1. PROMOTIONAL BANNER SETTINGS CARD
               ================================================================ */}
-          <div className="glass p-6 rounded-3xl border border-white/40 space-y-4 shadow-xs">
-            <div className="flex items-center justify-between border-b border-secondary/40 pb-3">
-              <h3 className="font-heading font-bold text-sm text-text flex items-center gap-2">
-                <Sparkles size={16} className="text-accent" /> Promotional Banner Settings
-              </h3>
+          <div className="admin-table-container p-6 space-y-5">
+            <div
+              className="flex flex-wrap items-center justify-between gap-3 pb-4"
+              style={{ borderBottom: '1px solid #F1F5F9' }}
+            >
+              <div className="flex items-center gap-2.5">
+                <div
+                  className="flex items-center justify-center rounded-xl flex-shrink-0"
+                  style={{
+                    width: '34px',
+                    height: '34px',
+                    background: '#FFF8D6',
+                    border: '1px solid rgba(255, 200, 0, 0.35)',
+                    color: '#B45309',
+                  }}
+                >
+                  <Sparkles size={16} />
+                </div>
+                <div>
+                  <h3 className="font-heading font-bold text-sm text-text">
+                    Promotional Banner Settings
+                  </h3>
+                  <p className="text-[11px] text-text-muted">
+                    Configure the headline, badge, and visibility on the storefront homepage.
+                  </p>
+                </div>
+              </div>
 
               {/* Enable / Disable Toggle */}
               <button
@@ -321,22 +443,27 @@ export default function AdminDealsPage() {
                   setIsEnabled(!isEnabled);
                   setHasUnsavedChanges(true);
                 }}
-                className="flex items-center gap-2 text-xs font-bold cursor-pointer"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer border transition-colors"
+                style={{
+                  background: isEnabled ? '#ECFDF5' : '#F8FAFC',
+                  borderColor: isEnabled ? '#A7F3D0' : '#E2E8F0',
+                  color: isEnabled ? '#065F46' : '#64748B',
+                }}
               >
-                <span className={isEnabled ? 'text-success' : 'text-text-muted'}>
-                  {isEnabled ? 'Section Enabled' : 'Section Hidden'}
-                </span>
+                <span>{isEnabled ? 'Section Enabled' : 'Section Hidden'}</span>
                 {isEnabled ? (
-                  <ToggleRight size={28} className="text-success" />
+                  <ToggleRight size={22} className="text-success" />
                 ) : (
-                  <ToggleLeft size={28} className="text-text-light" />
+                  <ToggleLeft size={22} className="text-text-light" />
                 )}
               </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="label text-xs font-bold">Badge Text</label>
+                <label className="label text-xs font-bold" style={{ display: 'block', marginBottom: '6px' }}>
+                  Badge Text
+                </label>
                 <input
                   type="text"
                   value={badgeText}
@@ -350,7 +477,9 @@ export default function AdminDealsPage() {
               </div>
 
               <div className="md:col-span-2">
-                <label className="label text-xs font-bold">Banner Heading Title</label>
+                <label className="label text-xs font-bold" style={{ display: 'block', marginBottom: '6px' }}>
+                  Banner Heading Title
+                </label>
                 <input
                   type="text"
                   value={bannerTitle}
@@ -364,7 +493,9 @@ export default function AdminDealsPage() {
               </div>
 
               <div className="md:col-span-3">
-                <label className="label text-xs font-bold">Banner Subtitle / Promotional Subline</label>
+                <label className="label text-xs font-bold" style={{ display: 'block', marginBottom: '6px' }}>
+                  Banner Subtitle / Promotional Subline
+                </label>
                 <input
                   type="text"
                   value={bannerSubtitle}
@@ -382,26 +513,51 @@ export default function AdminDealsPage() {
           {/* ================================================================
               2. CURATED DEALS & CUSTOM OFFER SPECIFICATIONS
               ================================================================ */}
-          <div className="glass p-6 rounded-3xl border border-white/40 space-y-5 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-secondary/40 pb-3">
-              <div>
-                <h3 className="font-heading font-bold text-sm text-text flex items-center gap-2">
-                  <Flame size={16} className="text-error" /> Curated Deal Products ({dealProductsWithMeta.length})
-                </h3>
-                <p className="text-[11px] text-text-muted mt-0.5">
-                  Customize the offer tag, promotional price, and sequence for each product in the carousel.
-                </p>
+          <div className="admin-table-container p-6 space-y-5">
+            <div
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4"
+              style={{ borderBottom: '1px solid #F1F5F9' }}
+            >
+              <div className="flex items-center gap-2.5">
+                <div
+                  className="flex items-center justify-center rounded-xl flex-shrink-0"
+                  style={{
+                    width: '34px',
+                    height: '34px',
+                    background: '#FFF1F2',
+                    border: '1px solid #FECDD3',
+                    color: '#E11D48',
+                  }}
+                >
+                  <Flame size={16} />
+                </div>
+                <div>
+                  <h3 className="font-heading font-bold text-sm text-text">
+                    Curated Deal Products ({dealProductsWithMeta.length})
+                  </h3>
+                  <p className="text-[11px] text-text-muted">
+                    Customize the offer tag, promotional price, and sequence for each product in the carousel.
+                  </p>
+                </div>
               </div>
 
               {dealProductsWithMeta.length > 0 && (
-                <span className="text-[11px] font-bold text-accent bg-accent/10 px-2.5 py-1 rounded-full self-start sm:self-auto">
+                <span
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold self-start sm:self-auto whitespace-nowrap"
+                  style={{
+                    background: '#E6F4F8',
+                    color: '#0369A1',
+                    border: '1px solid #BDDFEA',
+                  }}
+                >
+                  <CheckCircle2 size={12} />
                   {dealProductsWithMeta.length} active in carousel
                 </span>
               )}
             </div>
 
             {orphanCount > 0 && (
-              <div className="flex flex-col gap-2 rounded-xl border border-amber-300/70 bg-amber-50 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-2 rounded-xl border border-amber-300/70 bg-amber-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-[11px] font-semibold leading-snug text-amber-800">
                   {orphanCount} saved deal{orphanCount > 1 ? 's' : ''} point to products that are inactive or deleted.
                   They are hidden on the storefront and cannot be reordered.
@@ -409,7 +565,7 @@ export default function AdminDealsPage() {
                 <button
                   type="button"
                   onClick={handleCleanOrphans}
-                  className="shrink-0 rounded-lg border border-amber-400/70 bg-white px-2.5 py-1 text-[10.5px] font-bold text-amber-800 transition-colors hover:bg-amber-100 cursor-pointer"
+                  className="shrink-0 rounded-lg border border-amber-400/70 bg-white px-3 py-1.5 text-[10.5px] font-bold text-amber-800 transition-colors hover:bg-amber-100 cursor-pointer"
                 >
                   Remove them
                 </button>
@@ -417,7 +573,10 @@ export default function AdminDealsPage() {
             )}
 
             {dealProductsWithMeta.length === 0 ? (
-              <div className="py-12 text-center bg-secondary/15 rounded-2xl border border-dashed border-secondary-alt/40">
+              <div
+                className="py-12 text-center rounded-2xl border border-dashed"
+                style={{ background: '#F8FAFC', borderColor: '#CBD5E1' }}
+              >
                 <Package size={32} className="mx-auto text-text-light mb-2" />
                 <p className="text-xs font-bold text-text">No products added to Weekly Deals yet.</p>
                 <p className="text-[11px] text-text-muted mt-1">
@@ -441,23 +600,40 @@ export default function AdminDealsPage() {
                   return (
                     <div
                       key={`deal-item-${product.id}`}
-                      className={`rounded-2xl border transition-all ${
-                        isExpanded
-                          ? 'bg-white border-accent shadow-sm'
-                          : 'bg-white/70 hover:bg-white border-secondary-alt/30 shadow-2xs'
-                      }`}
+                      className="rounded-2xl transition-all"
+                      style={{
+                        background: '#FFFFFF',
+                        border: isExpanded ? '1.5px solid #00ACDF' : '1px solid #E2E8F0',
+                        boxShadow: isExpanded
+                          ? '0 4px 16px rgba(0, 172, 223, 0.08)'
+                          : '0 1px 3px rgba(15, 23, 42, 0.03)',
+                      }}
                     >
                       {/* Deal Header Row */}
-                      <div className="p-3.5 flex items-center justify-between gap-3">
+                      <div
+                        className="flex items-center justify-between gap-3"
+                        style={{ padding: '14px 16px' }}
+                      >
                         <div
                           className="flex items-center gap-3 overflow-hidden cursor-pointer flex-1"
                           onClick={() => setActiveEditIndex(isExpanded ? null : dealIndex)}
                         >
-                          <span className="w-6 h-6 rounded-full bg-[#16335B] text-[#FFD800] font-black text-xs flex items-center justify-center shrink-0">
+                          <span
+                            className="rounded-full font-black text-xs flex items-center justify-center flex-shrink-0"
+                            style={{
+                              width: '26px',
+                              height: '26px',
+                              background: '#16335B',
+                              color: '#FFD800',
+                            }}
+                          >
                             {idx + 1}
                           </span>
 
-                          <div className="w-12 h-12 bg-[#FEFCF3] rounded-xl border border-secondary-alt/30 p-1 shrink-0 overflow-hidden flex items-center justify-center relative">
+                          <div
+                            className="bg-[#FEFCF3] rounded-xl border border-secondary-alt/40 p-1 flex-shrink-0 overflow-hidden flex items-center justify-center relative"
+                            style={{ width: '48px', height: '48px' }}
+                          >
                             <Image
                               src={product.image_url || '/placeholder.png'}
                               alt={product.name}
@@ -467,22 +643,26 @@ export default function AdminDealsPage() {
                             />
                           </div>
 
-                          <div className="overflow-hidden">
-                            <div className="flex items-center gap-2">
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
                               <p className="text-xs font-bold text-text truncate">{product.name}</p>
                               {deal.offer_label && (
-                                <span className="bg-[#16335B] text-[#FFD800] text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider shrink-0">
+                                <span
+                                  className="text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider flex-shrink-0"
+                                  style={{ background: '#16335B', color: '#FFD800' }}
+                                >
                                   {deal.offer_label}
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center gap-2 mt-0.5 text-[11px] text-text-muted">
+                            <div className="flex items-center gap-2 mt-1 text-[11px] text-text-muted">
                               <span>Regular: {formatPrice(minPrice)}</span>
                               {hasCustomPrice && (
                                 <>
                                   <span>·</span>
                                   <span className="font-bold text-rose-600">
-                                    Deal: {formatPrice(deal.deal_price!)} ({discountPercent}% OFF)
+                                    Deal: {formatPrice(deal.deal_price!)}
+                                    {discountPercent ? ` (${discountPercent}% OFF)` : ''}
                                   </span>
                                 </>
                               )}
@@ -491,12 +671,12 @@ export default function AdminDealsPage() {
                         </div>
 
                         {/* Controls: Reorder, Expand/Collapse & Delete */}
-                        <div className="flex items-center gap-1 shrink-0">
+                        <div className="flex items-center gap-1.5 flex-shrink-0">
                           <button
                             type="button"
                             onClick={() => handleMoveUp(dealIndex)}
                             disabled={idx === 0}
-                            className="p-1.5 rounded-lg text-text-muted hover:text-text hover:bg-secondary/40 disabled:opacity-20 cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-text hover:bg-slate-100 disabled:opacity-20 cursor-pointer transition-colors"
                             title="Move Up in Carousel"
                           >
                             <ArrowUp size={15} />
@@ -505,7 +685,7 @@ export default function AdminDealsPage() {
                             type="button"
                             onClick={() => handleMoveDown(dealIndex)}
                             disabled={idx === dealProductsWithMeta.length - 1}
-                            className="p-1.5 rounded-lg text-text-muted hover:text-text hover:bg-secondary/40 disabled:opacity-20 cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-text hover:bg-slate-100 disabled:opacity-20 cursor-pointer transition-colors"
                             title="Move Down in Carousel"
                           >
                             <ArrowDown size={15} />
@@ -514,7 +694,12 @@ export default function AdminDealsPage() {
                           <button
                             type="button"
                             onClick={() => setActiveEditIndex(isExpanded ? null : dealIndex)}
-                            className="px-2.5 py-1 text-xs font-bold text-accent hover:bg-accent/10 rounded-lg transition-colors cursor-pointer"
+                            className="px-3 py-1.5 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+                            style={{
+                              background: isExpanded ? '#E6F4F8' : '#F8FAFC',
+                              color: '#0090BB',
+                              border: '1px solid #BDDFEA',
+                            }}
                           >
                             {isExpanded ? 'Done' : 'Edit Offer'}
                           </button>
@@ -522,7 +707,7 @@ export default function AdminDealsPage() {
                           <button
                             type="button"
                             onClick={() => handleRemoveProduct(product.id)}
-                            className="p-1.5 rounded-lg text-error hover:bg-error-light transition-colors ml-1 cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
                             title="Remove from Deals"
                           >
                             <Trash2 size={15} />
@@ -532,9 +717,15 @@ export default function AdminDealsPage() {
 
                       {/* Expanded Offer Customization Panel */}
                       {isExpanded && (
-                        <div className="p-4 pt-1 border-t border-secondary/40 bg-secondary/10 rounded-b-2xl space-y-4">
+                        <div
+                          className="rounded-b-2xl space-y-4"
+                          style={{
+                            padding: '16px',
+                            borderTop: '1px solid #E2E8F0',
+                            background: '#F8FAFC',
+                          }}
+                        >
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            
                             {/* Offer Label Input & Preset Chips */}
                             <div className="md:col-span-2 space-y-2">
                               <label className="label text-xs font-bold flex items-center gap-1.5">
@@ -552,17 +743,37 @@ export default function AdminDealsPage() {
 
                               {/* Preset Chips */}
                               <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                                <span className="text-[10px] text-text-muted font-semibold mr-1">Presets:</span>
+                                <span
+                                  className="text-text-muted font-semibold"
+                                  style={{ fontSize: '11px', marginRight: '2px' }}
+                                >
+                                  Presets:
+                                </span>
                                 {PRESET_OFFER_LABELS.map((preset) => (
                                   <button
                                     key={preset}
                                     type="button"
                                     onClick={() => updateDealItem(dealIndex, { offer_label: preset })}
-                                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full border transition-all cursor-pointer ${
+                                    className="font-bold rounded-full border transition-all cursor-pointer"
+                                    style={
                                       deal.offer_label === preset
-                                        ? 'bg-[#16335B] text-[#FFD800] border-[#16335B]'
-                                        : 'bg-white text-text-muted border-secondary-alt/40 hover:border-accent hover:text-text'
-                                    }`}
+                                        ? {
+                                            fontSize: '11px',
+                                            lineHeight: 1.3,
+                                            padding: '3px 10px',
+                                            background: '#16335B',
+                                            color: '#FFD800',
+                                            borderColor: '#16335B',
+                                          }
+                                        : {
+                                            fontSize: '11px',
+                                            lineHeight: 1.3,
+                                            padding: '3px 10px',
+                                            background: '#FFFFFF',
+                                            color: '#6B6B7B',
+                                            borderColor: '#CBD5E1',
+                                          }
+                                    }
                                   >
                                     {preset}
                                   </button>
@@ -586,7 +797,7 @@ export default function AdminDealsPage() {
                                 placeholder={`Regular: ${minPrice}`}
                                 className="input w-full text-xs font-bold"
                               />
-                              <p className="text-[10px] text-text-muted">
+                              <p className="text-text-muted" style={{ fontSize: '11px', lineHeight: 1.4 }}>
                                 {hasCustomPrice
                                   ? `Overrides price to ${formatPrice(deal.deal_price!)} (Regular: ${formatPrice(minPrice)})`
                                   : `Leave blank to use catalog regular price (${formatPrice(minPrice)})`}
@@ -595,7 +806,10 @@ export default function AdminDealsPage() {
 
                             {/* Promotional Subtext */}
                             <div className="md:col-span-3">
-                              <label className="label text-xs font-bold">
+                              <label
+                                className="label text-xs font-bold"
+                                style={{ display: 'block', marginBottom: '6px' }}
+                              >
                                 Promotional Subtext (Optional)
                               </label>
                               <input
@@ -610,72 +824,104 @@ export default function AdminDealsPage() {
                             </div>
                           </div>
 
-                          {/* Storefront Card Preview — mirrors the homepage card layout */}
-                          <div className="mt-3 rounded-2xl border border-secondary-alt/30 bg-[#FFFCF3] p-3">
-                            <div className="mb-2 flex items-center gap-1.5">
+                          {/* Storefront Card Preview — exact Desktop homepage card */}
+                          <div
+                            className="mt-3 rounded-2xl border"
+                            style={{
+                              padding: '16px',
+                              background: '#FFFCF3',
+                              borderColor: 'rgba(189, 223, 234, 0.7)',
+                            }}
+                          >
+                            <div className="mb-3 flex items-center gap-1.5">
                               <Eye size={14} className="text-accent shrink-0" />
-                              <span className="text-[11px] font-bold text-text">Storefront Card Preview</span>
-                              <span className="text-[10px] text-text-muted">· matches homepage layout</span>
+                              <span className="font-bold text-text" style={{ fontSize: '12px' }}>
+                                Storefront Card Preview
+                              </span>
+                              <span className="text-text-muted" style={{ fontSize: '11px' }}>
+                                · exact desktop homepage card
+                              </span>
                             </div>
 
-                            <div className="flex gap-3">
-                              {/* Mini image stage with offer badge overlay */}
-                              <div
-                                className="relative shrink-0 overflow-hidden rounded-xl ring-1 ring-[#E8EDF2]"
-                                style={{
-                                  width: 84,
-                                  height: 105,
-                                  background:
-                                    'radial-gradient(115% 85% at 50% 12%, #FFFFFF 0%, #FCF8F0 52%, #F5EEE2 100%)',
-                                }}
+                            <div className="flex justify-center sm:justify-start">
+                              <article
+                                className="wd-card"
+                                style={{ width: '250px', maxWidth: '100%' }}
                               >
-                                <Image
-                                  src={product.image_url || '/placeholder.png'}
-                                  alt={product.name}
-                                  fill
-                                  className="object-contain p-2"
-                                />
-                                {deal.offer_label && (
-                                  <span className="absolute left-1 top-1 inline-flex max-w-[calc(100%-8px)] items-center rounded-full bg-[#1A1A2E] px-1.5 py-[3px] text-[6px] font-extrabold uppercase leading-none tracking-[0.06em] text-[#FFD84D]">
-                                    <span className="truncate">{deal.offer_label}</span>
-                                  </span>
-                                )}
-                                {discountPercent && (
-                                  <span className="absolute right-1 top-1 flex h-6 w-6 -rotate-6 flex-col items-center justify-center rounded-full bg-[#E8483F] text-white ring-1 ring-white/80">
-                                    <span className="text-[7px] font-black leading-none">-{discountPercent}%</span>
-                                  </span>
-                                )}
-                              </div>
+                                {/* Image stage */}
+                                <div className="wd-stage">
+                                  <div className="wd-stage-link">
+                                    <Image
+                                      src={product.image_url || '/placeholder.png'}
+                                      alt={product.name}
+                                      fill
+                                      unoptimized
+                                      sizes="250px"
+                                      className="wd-img"
+                                    />
+                                  </div>
 
-                              {/* Mini details column */}
-                              <div className="flex min-w-0 flex-1 flex-col">
-                                <span className="truncate text-[7.5px] font-bold uppercase tracking-[0.16em] text-[#93A0AE]">
-                                  {product.brand || 'PetSolutions'}
-                                </span>
-                                <span className="mt-0.5 line-clamp-2 text-[11px] font-bold leading-[1.3] text-[#1A1A2E]">
-                                  {product.name}
-                                </span>
-                                <span className="mt-0.5 truncate text-[9px] font-semibold text-[#00A0CF]">
-                                  {deal.promo_subtext || 'Genuine stock'}
-                                </span>
-
-                                <div className="mt-auto pt-1">
-                                  <div className="flex items-baseline gap-1">
-                                    <span className="text-[12px] font-black text-[#1A1A2E]">
-                                      {formatPriceShort(deal.deal_price ?? minPrice)}
+                                  {deal.offer_label && (
+                                    <span
+                                      className={`wd-offer${discountPercent === null ? ' wd-offer--wide' : ''}`}
+                                    >
+                                      <Flame size={9} style={{ fill: '#FFD84D', flexShrink: 0 }} />
+                                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                        {deal.offer_label}
+                                      </span>
                                     </span>
-                                    {hasCustomPrice && (
-                                      <span className="text-[9px] text-[#9AA5B1] line-through">
-                                        {formatPriceShort(minPrice)}
+                                  )}
+
+                                  {discountPercent !== null && (
+                                    <span className="wd-stamp">
+                                      <b>-{discountPercent}%</b>
+                                      <i>off</i>
+                                    </span>
+                                  )}
+                                </div>
+
+                                {/* Details */}
+                                <div className="wd-body">
+                                  <span className="wd-brand">{product.brand || 'PetSolutions'}</span>
+                                  <span className="wd-name">{product.name}</span>
+
+                                  {deal.promo_subtext && (
+                                    <p className="wd-promo">
+                                      <Sparkles size={9} style={{ flexShrink: 0 }} />
+                                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                        {deal.promo_subtext}
+                                      </span>
+                                    </p>
+                                  )}
+
+                                  <div className="wd-buy">
+                                    <div className="wd-price-row">
+                                      <span className="wd-price">
+                                        {formatPriceShort(hasCustomPrice ? deal.deal_price! : minPrice)}
+                                      </span>
+                                      {hasCustomPrice && minPrice > (deal.deal_price || 0) && (
+                                        <span className="wd-was">{formatPriceShort(minPrice)}</span>
+                                      )}
+                                    </div>
+
+                                    {hasCustomPrice && minPrice > (deal.deal_price || 0) ? (
+                                      <span className="wd-save">
+                                        Save {formatPriceShort(minPrice - (deal.deal_price || 0))}
+                                      </span>
+                                    ) : (
+                                      <span className="wd-stock-indicator">
+                                        <span className="wd-stock-dot" />
+                                        <span>In Stock</span>
                                       </span>
                                     )}
-                                  </div>
-                                  <div className="mt-1 flex w-full items-center justify-center gap-1 rounded-full bg-[#FFC800] py-1 text-[9px] font-extrabold text-[#1A1A2E]">
-                                    <ShoppingCart size={9} strokeWidth={2.6} />
-                                    <span>Claim Deal</span>
+
+                                    <div className="wd-cta" style={{ pointerEvents: 'none' }}>
+                                      <ShoppingCart size={13} />
+                                      <span>Claim Deal</span>
+                                    </div>
                                   </div>
                                 </div>
-                              </div>
+                              </article>
                             </div>
                           </div>
                         </div>
@@ -690,32 +936,52 @@ export default function AdminDealsPage() {
           {/* ================================================================
               3. CATALOG PRODUCT PICKER
               ================================================================ */}
-          <div className="glass p-6 rounded-3xl border border-white/40 space-y-4 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-secondary/40 pb-3">
-              <div>
-                <h3 className="font-heading font-bold text-sm text-text flex items-center gap-2">
-                  <Layers size={16} className="text-accent" /> Add Products from Store Catalog
-                </h3>
-                <p className="text-[11px] text-text-muted mt-0.5">
-                  Select products to feature in the Weekly Deals section.
-                </p>
+          <div className="admin-table-container p-6 space-y-5">
+            <div
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4"
+              style={{ borderBottom: '1px solid #F1F5F9' }}
+            >
+              <div className="flex items-center gap-2.5">
+                <div
+                  className="flex items-center justify-center rounded-xl flex-shrink-0"
+                  style={{
+                    width: '34px',
+                    height: '34px',
+                    background: '#E6F4F8',
+                    border: '1px solid #BDDFEA',
+                    color: '#0090BB',
+                  }}
+                >
+                  <Layers size={16} />
+                </div>
+                <div>
+                  <h3 className="font-heading font-bold text-sm text-text">
+                    Add Products from Store Catalog
+                  </h3>
+                  <p className="text-[11px] text-text-muted">
+                    Select products to feature in the Weekly Deals section.
+                  </p>
+                </div>
               </div>
 
-              {/* Search Bar */}
-              <div className="relative max-w-xs w-full">
+              {/* Search Bar (matches Admin Categories / Products toolbar) */}
+              <div className="admin-search-wrap" style={{ maxWidth: '300px' }}>
+                <Search size={15} className="admin-search-icon" />
                 <input
                   type="text"
                   placeholder="Search products by name or brand..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="input w-full text-xs pr-8 py-2"
+                  className="admin-search-input"
                 />
-                <Search size={14} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-light" />
               </div>
             </div>
 
             {/* Available Products Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[440px] overflow-y-auto pr-1">
+            <div
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 overflow-y-auto pr-1"
+              style={{ maxHeight: '440px' }}
+            >
               {filteredCatalog.length === 0 ? (
                 <div className="col-span-full py-10 text-center text-xs text-text-muted">
                   No matching products found.
@@ -730,10 +996,18 @@ export default function AdminDealsPage() {
                   return (
                     <div
                       key={`available-${product.id}`}
-                      className="p-3 bg-white/70 hover:bg-white rounded-2xl border border-secondary-alt/25 flex items-center justify-between gap-3 transition-colors shadow-2xs"
+                      className="rounded-2xl flex items-center justify-between gap-3 transition-colors"
+                      style={{
+                        padding: '12px',
+                        background: '#F8FAFC',
+                        border: '1px solid #E2E8F0',
+                      }}
                     >
                       <div className="flex items-center gap-2.5 overflow-hidden">
-                        <div className="w-11 h-11 bg-[#FEFCF3] rounded-xl border border-secondary-alt/30 p-1 shrink-0 flex items-center justify-center">
+                        <div
+                          className="bg-[#FEFCF3] rounded-xl border border-secondary-alt/40 p-1 flex-shrink-0 flex items-center justify-center"
+                          style={{ width: '44px', height: '44px' }}
+                        >
                           <Image
                             src={product.image_url || '/placeholder.png'}
                             alt={product.name}
@@ -742,9 +1016,9 @@ export default function AdminDealsPage() {
                             className="object-contain w-full h-full"
                           />
                         </div>
-                        <div className="overflow-hidden">
+                        <div className="min-w-0">
                           <p className="text-xs font-bold text-text truncate">{product.name}</p>
-                          <p className="text-[10px] text-accent font-black mt-0.5">
+                          <p className="text-[11px] text-accent font-black mt-0.5">
                             {formatPrice(minPrice)}
                           </p>
                         </div>
@@ -753,7 +1027,7 @@ export default function AdminDealsPage() {
                       <button
                         type="button"
                         onClick={() => handleAddProduct(product.id)}
-                        className="btn btn-outline btn-sm text-[11px] py-1.5 px-3 flex items-center gap-1 font-bold hover:bg-accent hover:text-white hover:border-accent shrink-0 cursor-pointer"
+                        className="btn btn-outline btn-sm text-[11px] py-1.5 px-3 flex items-center gap-1 font-bold flex-shrink-0 cursor-pointer"
                       >
                         <Plus size={13} /> Add
                       </button>
@@ -763,7 +1037,6 @@ export default function AdminDealsPage() {
               )}
             </div>
           </div>
-
         </div>
       )}
 

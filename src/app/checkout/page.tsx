@@ -24,7 +24,7 @@ export default function CheckoutPage() {
     phone: '',
     address: '',
     notes: '',
-    paymentMethod: 'cod', // COD is the primary active payment method
+    paymentMethod: 'card', // Default to Online Card Payment
   });
 
   const [fieldErrors, setFieldErrors] = useState<{
@@ -444,57 +444,193 @@ export default function CheckoutPage() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {/* Cash on Delivery */}
-                    <button
-                      type="button"
-                      onClick={() => setFormData((prev) => ({ ...prev, paymentMethod: 'cod' }))}
-                      className={`p-4 rounded-xl border-2 transition-all flex flex-col justify-between text-left cursor-pointer ${
-                        formData.paymentMethod === 'cod'
-                          ? 'border-accent bg-accent/5 ring-2 ring-accent/20'
-                          : 'border-secondary-alt/40 bg-white hover:border-accent/50'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-2 w-full">
-                        <div className={`p-2 rounded-lg ${formData.paymentMethod === 'cod' ? 'bg-accent/15 text-accent' : 'bg-secondary/40 text-text-muted'}`}>
-                          <Truck size={18} />
-                        </div>
-                        <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${formData.paymentMethod === 'cod' ? 'border-accent' : 'border-secondary-alt'}`}>
-                          {formData.paymentMethod === 'cod' && <div className="w-2.5 h-2.5 bg-accent rounded-full" />}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <p className="text-xs font-bold text-text">Cash on Delivery (COD)</p>
-                          <span className="text-[9.5px] font-bold text-success bg-success/10 px-1.5 py-0.5 rounded">POPULAR</span>
-                        </div>
-                        <p className="text-[10px] text-text-muted mt-0.5">Pay in cash when your package arrives at your doorstep</p>
-                      </div>
-                    </button>
-
                     {/* Online Card Payment (OnePay) */}
                     <button
                       type="button"
                       onClick={() => setFormData((prev) => ({ ...prev, paymentMethod: 'card' }))}
-                      className={`p-4 rounded-xl border-2 transition-all flex flex-col justify-between text-left cursor-pointer ${
-                        formData.paymentMethod === 'card'
-                          ? 'border-accent bg-accent/5 ring-2 ring-accent/20'
-                          : 'border-secondary-alt/40 bg-white hover:border-accent/50'
-                      }`}
+                      aria-pressed={formData.paymentMethod === 'card'}
+                      className="rounded-xl transition-all flex flex-col justify-between text-left cursor-pointer"
+                      style={{
+                        padding: '16px',
+                        border:
+                          formData.paymentMethod === 'card'
+                            ? '2px solid #00ACDF'
+                            : '1.5px solid #E2E8F0',
+                        backgroundColor:
+                          formData.paymentMethod === 'card'
+                            ? 'rgba(0, 172, 223, 0.06)'
+                            : '#FFFFFF',
+                        boxShadow:
+                          formData.paymentMethod === 'card'
+                            ? '0 0 0 3px rgba(0, 172, 223, 0.16)'
+                            : 'none',
+                      }}
                     >
                       <div className="flex items-center justify-between mb-2 w-full">
-                        <div className={`p-2 rounded-lg ${formData.paymentMethod === 'card' ? 'bg-accent/15 text-accent' : 'bg-secondary/40 text-text-muted'}`}>
+                        <div
+                          className="rounded-lg flex items-center justify-center"
+                          style={{
+                            padding: '8px',
+                            backgroundColor:
+                              formData.paymentMethod === 'card' ? '#00ACDF' : '#F1F5F9',
+                            color: formData.paymentMethod === 'card' ? '#FFFFFF' : '#6B6B7B',
+                          }}
+                        >
                           <CreditCard size={18} />
                         </div>
-                        <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${formData.paymentMethod === 'card' ? 'border-accent' : 'border-secondary-alt'}`}>
-                          {formData.paymentMethod === 'card' && <div className="w-2.5 h-2.5 bg-accent rounded-full" />}
+                        <div className="flex items-center gap-2">
+                          {formData.paymentMethod === 'card' && (
+                            <span
+                              style={{
+                                fontSize: '10px',
+                                fontWeight: 700,
+                                color: '#0090BB',
+                                backgroundColor: '#E6F4F8',
+                                padding: '2px 8px',
+                                borderRadius: '9999px',
+                              }}
+                            >
+                              Selected
+                            </span>
+                          )}
+                          <div
+                            className="flex items-center justify-center"
+                            style={{
+                              width: '18px',
+                              height: '18px',
+                              borderRadius: '9999px',
+                              border:
+                                formData.paymentMethod === 'card'
+                                  ? '2px solid #00ACDF'
+                                  : '2px solid #CBD5E1',
+                              backgroundColor: '#FFFFFF',
+                            }}
+                          >
+                            {formData.paymentMethod === 'card' && (
+                              <div
+                                style={{
+                                  width: '10px',
+                                  height: '10px',
+                                  borderRadius: '9999px',
+                                  backgroundColor: '#00ACDF',
+                                }}
+                              />
+                            )}
+                          </div>
                         </div>
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5">
                           <p className="text-xs font-bold text-text">Online Card Payment</p>
-                          <span className="text-[9.5px] font-bold text-accent bg-accent/10 px-1.5 py-0.5 rounded">ONEPAY</span>
+                          <span
+                            className="text-[9.5px] font-bold rounded"
+                            style={{
+                              color: '#00ACDF',
+                              backgroundColor: 'rgba(0, 172, 223, 0.12)',
+                              padding: '2px 6px',
+                            }}
+                          >
+                            ONEPAY
+                          </span>
                         </div>
-                        <p className="text-[10px] text-text-muted mt-0.5">Pay securely with Visa or MasterCard (LKR)</p>
+                        <p className="text-[10px] text-text-muted mt-0.5">
+                          Pay securely with Visa or MasterCard (LKR)
+                        </p>
+                      </div>
+                    </button>
+
+                    {/* Cash on Delivery */}
+                    <button
+                      type="button"
+                      onClick={() => setFormData((prev) => ({ ...prev, paymentMethod: 'cod' }))}
+                      aria-pressed={formData.paymentMethod === 'cod'}
+                      className="rounded-xl transition-all flex flex-col justify-between text-left cursor-pointer"
+                      style={{
+                        padding: '16px',
+                        border:
+                          formData.paymentMethod === 'cod'
+                            ? '2px solid #00ACDF'
+                            : '1.5px solid #E2E8F0',
+                        backgroundColor:
+                          formData.paymentMethod === 'cod'
+                            ? 'rgba(0, 172, 223, 0.06)'
+                            : '#FFFFFF',
+                        boxShadow:
+                          formData.paymentMethod === 'cod'
+                            ? '0 0 0 3px rgba(0, 172, 223, 0.16)'
+                            : 'none',
+                      }}
+                    >
+                      <div className="flex items-center justify-between mb-2 w-full">
+                        <div
+                          className="rounded-lg flex items-center justify-center"
+                          style={{
+                            padding: '8px',
+                            backgroundColor:
+                              formData.paymentMethod === 'cod' ? '#00ACDF' : '#F1F5F9',
+                            color: formData.paymentMethod === 'cod' ? '#FFFFFF' : '#6B6B7B',
+                          }}
+                        >
+                          <Truck size={18} />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {formData.paymentMethod === 'cod' && (
+                            <span
+                              style={{
+                                fontSize: '10px',
+                                fontWeight: 700,
+                                color: '#0090BB',
+                                backgroundColor: '#E6F4F8',
+                                padding: '2px 8px',
+                                borderRadius: '9999px',
+                              }}
+                            >
+                              Selected
+                            </span>
+                          )}
+                          <div
+                            className="flex items-center justify-center"
+                            style={{
+                              width: '18px',
+                              height: '18px',
+                              borderRadius: '9999px',
+                              border:
+                                formData.paymentMethod === 'cod'
+                                  ? '2px solid #00ACDF'
+                                  : '2px solid #CBD5E1',
+                              backgroundColor: '#FFFFFF',
+                            }}
+                          >
+                            {formData.paymentMethod === 'cod' && (
+                              <div
+                                style={{
+                                  width: '10px',
+                                  height: '10px',
+                                  borderRadius: '9999px',
+                                  backgroundColor: '#00ACDF',
+                                }}
+                              />
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <p className="text-xs font-bold text-text">Cash on Delivery (COD)</p>
+                          <span
+                            className="text-[9.5px] font-bold rounded"
+                            style={{
+                              color: '#16A34A',
+                              backgroundColor: 'rgba(34, 197, 94, 0.12)',
+                              padding: '2px 6px',
+                            }}
+                          >
+                            POPULAR
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-text-muted mt-0.5">
+                          Pay in cash when your package arrives at your doorstep
+                        </p>
                       </div>
                     </button>
                   </div>

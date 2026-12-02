@@ -650,8 +650,8 @@ export default function AdminCategoriesPage() {
                 <tr>
                   <th style={{ width: '64px', textAlign: 'center' }}>Order</th>
                   <th style={{ minWidth: '220px' }}>Category Name & Info</th>
-                  <th style={{ width: '160px' }}>Target Audience</th>
-                  <th style={{ width: '120px', textAlign: 'center' }}>Products</th>
+                  <th style={{ width: '195px' }}>Target Audience</th>
+                  <th style={{ width: '130px', textAlign: 'center' }}>Products</th>
                   <th style={{ width: '180px' }}>Slug / Route</th>
                   <th style={{ width: '110px', textAlign: 'right' }}>Actions</th>
                 </tr>
@@ -695,7 +695,7 @@ export default function AdminCategoriesPage() {
                       {/* Target Audience */}
                       <td>
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-bold border ${
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10.5px] font-bold border whitespace-nowrap ${
                             cat.parent_category === 'Dog'
                               ? 'bg-amber-50 text-amber-800 border-amber-200/80'
                               : cat.parent_category === 'Cat'
@@ -705,17 +705,17 @@ export default function AdminCategoriesPage() {
                         >
                           {cat.parent_category === 'Dog' ? (
                             <>
-                              <span className="status-dot status-dot-amber" style={{ width: '6px', height: '6px' }}></span>
+                              <span className="status-dot status-dot-amber flex-shrink-0" style={{ width: '6px', height: '6px' }}></span>
                               🐶 Dog Only
                             </>
                           ) : cat.parent_category === 'Cat' ? (
                             <>
-                              <span className="status-dot status-dot-rose" style={{ width: '6px', height: '6px' }}></span>
+                              <span className="status-dot status-dot-rose flex-shrink-0" style={{ width: '6px', height: '6px' }}></span>
                               🐱 Cat Only
                             </>
                           ) : (
                             <>
-                              <span className="status-dot status-dot-emerald" style={{ width: '6px', height: '6px' }}></span>
+                              <span className="status-dot status-dot-emerald flex-shrink-0" style={{ width: '6px', height: '6px' }}></span>
                               🐾 Shared (Dog & Cat)
                             </>
                           )}
@@ -727,7 +727,7 @@ export default function AdminCategoriesPage() {
                         <Link
                           href={`/products?category=${cat.slug}`}
                           target="_blank"
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all hover:scale-105 ${
+                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all hover:scale-105 ${
                             count > 0
                               ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                               : 'bg-slate-100 text-slate-500 border border-slate-200'
