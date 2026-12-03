@@ -1550,7 +1550,7 @@ export default function AdminOrdersPage() {
                       Packing Slip & Tax Invoice
                     </h3>
                     <p style={{ fontSize: '11px', color: 'var(--color-text-muted)', margin: 0 }}>
-                      Order #{selectedInvoiceOrder.id.slice(0, 8).toUpperCase()} • PetSolutions.lk Dispensary
+                      Order #{selectedInvoiceOrder.id.slice(0, 8).toUpperCase()} • Guardian Agriculture (Pvt) Ltd (PetSolutions.lk)
                     </p>
                   </div>
                 </div>
@@ -1589,14 +1589,17 @@ export default function AdminOrdersPage() {
                 {/* Invoice Header */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
                   <div>
-                    <h2 style={{ fontSize: '20px', fontWeight: 900, color: '#1A1A2E', margin: 0 }}>
-                      PetSolutions.lk
+                    <h2 style={{ fontSize: '19px', fontWeight: 900, color: '#1A1A2E', margin: 0 }}>
+                      Guardian Agriculture (Pvt) Ltd
                     </h2>
-                    <p style={{ fontSize: '11px', color: '#64748B', margin: '2px 0 0 0' }}>
-                      Veterinary Pharmaceuticals & Premium Pet Care
+                    <p style={{ fontSize: '11px', fontWeight: 700, color: '#0369A1', margin: '2px 0 0 0' }}>
+                      Trading as PetSolutions.lk • Veterinary Pharmaceuticals &amp; Pet Care
+                    </p>
+                    <p style={{ fontSize: '10px', color: '#64748B', margin: '3px 0 0 0' }}>
+                      Lot No. 01, Lanka Industrial Estates (LINDEL), Maguruvila Road, Gonawala, Kelaniya
                     </p>
                     <p style={{ fontSize: '10px', color: '#64748B', margin: '2px 0 0 0' }}>
-                      Colombo, Sri Lanka • support@petsolutions.lk
+                      info@petsolutions.lk • +94 77 780 4175
                     </p>
                   </div>
 
@@ -1703,7 +1706,7 @@ export default function AdminOrdersPage() {
 
                 {/* Footer Signature Notice */}
                 <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px dashed #E2E8F0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '10px', color: '#94A3B8' }}>
-                  <span>Thank you for trusting PetSolutions.lk for your pet care needs!</span>
+                  <span>Thank you for trusting Guardian Agriculture (Pvt) Ltd (PetSolutions.lk)!</span>
                   <span>Dispensary Checked By: ________________</span>
                 </div>
               </div>
