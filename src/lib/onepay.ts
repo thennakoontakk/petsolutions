@@ -3,9 +3,9 @@ import crypto from 'crypto';
 const ONEPAY_BASE_URL = 'https://api.onepay.lk';
 
 function getOnePayConfig() {
-  const appId = process.env.ONEPAY_APP_ID;
-  const appToken = process.env.ONEPAY_APP_TOKEN;
-  const hashSalt = process.env.ONEPAY_HASH_SALT;
+  const appId = process.env.ONEPAY_APP_ID?.trim();
+  const appToken = process.env.ONEPAY_APP_TOKEN?.trim();
+  const hashSalt = process.env.ONEPAY_HASH_SALT?.trim();
 
   if (!appId || !appToken || !hashSalt) {
     throw new Error(
@@ -82,7 +82,7 @@ export async function createOnePayCheckoutLink(
     reference: input.orderId,
     customer_first_name: firstName,
     customer_last_name: lastName,
-    customer_phone: normalizeSriLankaPhone(input.customerPhone),
+    customer_phone_number: normalizeSriLankaPhone(input.customerPhone),
     customer_email: input.customerEmail || 'orders@petsolutions.lk',
     transaction_redirect_url: input.redirectUrl,
     additional_data: input.orderId,
