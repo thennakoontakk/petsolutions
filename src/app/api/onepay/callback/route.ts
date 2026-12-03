@@ -38,13 +38,13 @@ export async function POST(request: NextRequest) {
     const verified = await verifyOnePayTransaction(transactionId);
     const admin = createAdminSupabaseClient();
 
-    // Prefer the authoritative reference returned by OnePay's server-to-server check
-    const candidateOrderId =
-      verified.reference || payload.additional_data || payload.reference;
-    const validOrderId =
-      typeof candidateOrderId === 'string' && UUID_REGEX.test(candidateOrderId.trim())
-        ? candidateOrderId.trim()
-        : null;
+    // Prefer any valid UUID order ID from OnePay reference or additional_data
+    const candidateOrderId = [
+      verified.reference,
+      payload.additional_data,
+      payload.reference,
+    ].find((val) => typeof val === 'string' && UUID_REGEX.test(val.trim()));
+    const validOrderId = candidateOrderId ? candidateOrderId.trim() : null;
 
     let query = admin.from('orders').select('id, user_id, payment_status, total');
     if (validOrderId) {

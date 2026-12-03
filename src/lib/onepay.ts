@@ -74,12 +74,16 @@ export async function createOnePayCheckoutLink(
   const firstName = nameParts[0] || 'Customer';
   const lastName = nameParts.slice(1).join(' ') || 'PetSolutions';
 
+  // OnePay v3 requires `reference` to be <= 21 characters (UUID is 36 chars).
+  // Keep a compact 21-char reference and store the full UUID in additional_data.
+  const compactRef = `PS-${input.orderId.replace(/-/g, '').slice(0, 18)}`;
+
   const payload = {
     app_id: appId,
     amount,
     currency,
     hash,
-    reference: input.orderId,
+    reference: compactRef,
     customer_first_name: firstName,
     customer_last_name: lastName,
     customer_phone_number: normalizeSriLankaPhone(input.customerPhone),
@@ -99,14 +103,19 @@ export async function createOnePayCheckoutLink(
   });
 
   const json = await response.json().catch(() => null);
+  const redirectUrl: string | undefined =
+    json?.data?.gateway?.redirect_url || json?.data?.redirect_url;
 
-  if (!response.ok || !json?.data?.redirect_url) {
-    const errMsg = json?.message || `OnePay checkout link failed (HTTP ${response.status})`;
+  if (!response.ok || !redirectUrl) {
+    const errMsg =
+      json?.error ||
+      json?.message ||
+      `OnePay checkout link failed (HTTP ${response.status})`;
     throw new Error(errMsg);
   }
 
   return {
-    redirectUrl: json.data.redirect_url,
+    redirectUrl,
     onepayTransactionId:
       json.data.onepay_transaction_id || json.data.ipg_transaction_id || '',
   };
@@ -150,24 +159,40 @@ export async function verifyOnePayTransaction(
 
   const data = json.data ?? {};
   const paymentStatus = data.status ?? json.payment_status;
+  const txnStatus = String(data.transaction_status || '').toUpperCase();
+
   const isPaid =
     paymentStatus === true ||
     paymentStatus === 1 ||
+    txnStatus === 'SUCCESS' ||
+    txnStatus === 'PAID' ||
+    txnStatus === 'COMPLETED' ||
     String(paymentStatus).toUpperCase() === 'SUCCESS' ||
     String(paymentStatus).toUpperCase() === 'PAID';
 
+  const isPending =
+    txnStatus === 'PENDING' ||
+    txnStatus === 'PROCESSING' ||
+    txnStatus === 'INITIATED';
+
   const isFailed =
-    paymentStatus === false ||
-    paymentStatus === 0 ||
-    paymentStatus === -1 ||
-    String(paymentStatus).toUpperCase() === 'FAILED' ||
-    String(paymentStatus).toUpperCase() === 'CANCELLED';
+    !isPaid &&
+    !isPending &&
+    (paymentStatus === false ||
+      paymentStatus === 0 ||
+      paymentStatus === -1 ||
+      txnStatus === 'FAILED' ||
+      txnStatus === 'CANCELLED' ||
+      txnStatus === 'EXPIRED' ||
+      String(paymentStatus).toUpperCase() === 'FAILED' ||
+      String(paymentStatus).toUpperCase() === 'CANCELLED');
 
   return {
     isPaid,
     isFailed,
-    rawStatus: paymentStatus,
-    onepayTransactionId: data.onepay_transaction_id || onepayTransactionId,
+    rawStatus: data.transaction_status ?? paymentStatus,
+    onepayTransactionId:
+      data.onepay_transaction_id || data.ipg_transaction_id || onepayTransactionId,
     reference: data.reference || data.order_id,
     amount: data.amount ? Number(data.amount) : undefined,
   };
