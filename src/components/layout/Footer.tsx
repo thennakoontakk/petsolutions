@@ -183,7 +183,7 @@ function GooglePayBadge() {
    -------------------------------------------------------------------------- */
 export default function Footer() {
   const currentYear = new Date().getFullYear();
-  const [hotline, setHotline] = useState('+94 77 123 4567');
+  const [hotline, setHotline] = useState('+94 77 780 4175');
 
   // Fetch hotline dynamically from store_settings
   useEffect(() => {

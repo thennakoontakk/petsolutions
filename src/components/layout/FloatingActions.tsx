@@ -13,7 +13,7 @@ export default function FloatingActions() {
   const { totalItems } = useCart();
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [showFloatingCart, setShowFloatingCart] = useState(false);
-  const [hotline, setHotline] = useState('+94771234567');
+  const [hotline, setHotline] = useState('+94777804175');
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
   const [isCartTooltipVisible, setIsCartTooltipVisible] = useState(false);
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
