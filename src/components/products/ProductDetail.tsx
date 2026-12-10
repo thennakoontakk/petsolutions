@@ -22,6 +22,7 @@ import type { Product, ProductVariant } from '@/lib/types';
 import { formatPrice, calcDiscount } from '@/lib/utils/formatPrice';
 import SizeSelector from './SizeSelector';
 import AddToCartButton from './AddToCartButton';
+import WhatsAppOrderButton from './WhatsAppOrderButton';
 
 /* --------------------------------------------------------------------------
    Paw SVG Placeholder (large)
@@ -380,6 +381,17 @@ export default function ProductDetail({
                 onAuthRequired={onAuthRequired}
               />
             </div>
+          </div>
+
+          {/* Order directly through WhatsApp with a ready message */}
+          <div style={{ marginTop: 2 }}>
+            <WhatsAppOrderButton
+              productName={product.name}
+              variantLabel={selectedVariant?.size_label ?? null}
+              unitPrice={price}
+              quantity={quantity}
+              disabled={!selectedVariant || stock <= 0}
+            />
           </div>
 
           <hr className="divider" style={{ margin: '8px 0 4px 0' }} />

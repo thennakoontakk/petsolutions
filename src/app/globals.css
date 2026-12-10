@@ -2718,6 +2718,53 @@ table tr:hover { background-color: rgba(237, 232, 219, 0.15); }
   color: #FFFFFF;
 }
 
+/* --------------------------------------------------------------------------
+   Product Detail — "Order via WhatsApp" Button
+   -------------------------------------------------------------------------- */
+.wa-order-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 18px;
+  border-radius: var(--radius-lg);
+  background: #16A34A;
+  color: #FFFFFF;
+  border: 1px solid #15803D;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(22, 163, 74, 0.22);
+  transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.wa-order-btn:hover {
+  background: #15803D;
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(22, 163, 74, 0.3);
+}
+
+.wa-order-btn:active {
+  transform: scale(0.98);
+}
+
+.wa-order-btn svg {
+  flex-shrink: 0;
+}
+
+.wa-order-btn.is-disabled {
+  background: #E2E8F0;
+  border-color: #E2E8F0;
+  color: #94A3B8;
+  box-shadow: none;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 .delete-modal-spinner {
   width: 16px;
   height: 16px;
