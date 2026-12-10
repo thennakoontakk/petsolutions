@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useAuth } from '@/lib/hooks/useAuth';
 import { createBrowserClient } from '@/lib/supabase/client';
 import { formatPriceShort } from '@/lib/utils/formatPrice';
 
@@ -37,7 +36,6 @@ export default function WhatsAppOrderButton({
   quantity,
   disabled = false,
 }: WhatsAppOrderButtonProps) {
-  const { profile } = useAuth();
   const [hotline, setHotline] = useState(DEFAULT_HOTLINE);
 
   // Fetch the store hotline, same source the footer and floating button use
@@ -63,17 +61,11 @@ export default function WhatsAppOrderButton({
     fetchHotline();
   }, []);
 
-  const firstName = profile?.full_name
-    ? profile.full_name.trim().split(/\s+/).slice(0, 2).join(' ')
-    : null;
-
   const fullTitle = variantLabel ? `${productName} - ${variantLabel}` : productName;
   const total = unitPrice * quantity;
 
   const lines = [
-    firstName
-      ? `Hi ${firstName}, I'm interested in ordering:`
-      : "Hi, I'm interested in ordering:",
+    "Hi petsolutions.lk, I'm interested in ordering:",
     '',
     `*Product:* ${fullTitle}`,
     `*Quantity:* ${quantity}`,
