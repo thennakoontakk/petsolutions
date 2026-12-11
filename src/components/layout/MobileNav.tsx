@@ -21,16 +21,8 @@ interface MobileNavProps {
     all?: CategoryItem[];
     dog: CategoryItem[];
     cat: CategoryItem[];
-    pharmacy?: CategoryItem[];
   };
 }
-
-const DEFAULT_PHARMACY_CATEGORIES: CategoryItem[] = [
-  { name: 'Parasite & Tick Control', slug: 'parasite-tick-control', desc: 'Flea, tick and mite defense' },
-  { name: 'Wound Care & Topical Pharmacy', slug: 'wound-care-topical-pharmacy', desc: 'Sprays, antiseptics & healing ointments' },
-  { name: 'Medicated Shampoos & Grooming', slug: 'medicated-shampoos-grooming', desc: 'Antifungal & antibacterial washes' },
-  { name: 'Health & Supplements', slug: 'health-supplements', desc: 'Vitamins, syrups & joint care' },
-];
 
 export default function MobileNav({ 
   isOpen, 
@@ -39,7 +31,7 @@ export default function MobileNav({
   pathname, 
   categories 
 }: MobileNavProps) {
-  const [expandedSection, setExpandedSection] = useState<'all' | 'dog' | 'cat' | 'pharmacy' | null>(null);
+  const [expandedSection, setExpandedSection] = useState<'all' | 'dog' | 'cat' | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -62,17 +54,13 @@ export default function MobileNav({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  const toggleSection = (section: 'all' | 'dog' | 'cat' | 'pharmacy') => {
+  const toggleSection = (section: 'all' | 'dog' | 'cat') => {
     setExpandedSection(expandedSection === section ? null : section);
   };
 
   const allCategories = categories.all && categories.all.length > 0 
     ? categories.all 
     : categories.dog;
-
-  const pharmacyCategories = categories.pharmacy && categories.pharmacy.length > 0 
-    ? categories.pharmacy 
-    : DEFAULT_PHARMACY_CATEGORIES;
 
   return (
     <AnimatePresence>
@@ -309,68 +297,7 @@ export default function MobileNav({
                 </AnimatePresence>
               </div>
 
-              {/* 4. Pharmacy & Care Accordion */}
-              <div className="border-b border-secondary/30 pb-1">
-                <button
-                  type="button"
-                  onClick={() => toggleSection('pharmacy')}
-                  aria-expanded={expandedSection === 'pharmacy'}
-                  className={`w-full flex items-center justify-between py-2.5 px-2 rounded-xl text-base font-bold transition-all ${
-                    expandedSection === 'pharmacy'
-                      ? 'text-accent bg-secondary/50'
-                      : 'text-text hover:bg-secondary/30 hover:text-accent'
-                  }`}
-                >
-                  <span>Pharmacy & Care</span>
-                  <ChevronDown
-                    size={17}
-                    className="text-text-muted transition-transform duration-200"
-                    style={{
-                      transform: expandedSection === 'pharmacy' ? 'rotate(180deg)' : 'rotate(0deg)',
-                    }}
-                  />
-                </button>
-                <AnimatePresence>
-                  {expandedSection === 'pharmacy' && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.22, ease: 'easeOut' }}
-                      className="pl-3 pr-1 py-1 space-y-1 overflow-hidden"
-                    >
-                      {pharmacyCategories.map((cat) => (
-                        <Link
-                          key={`pharm-${cat.slug}`}
-                          href={`/products?category=${encodeURIComponent(cat.slug)}`}
-                          onClick={onClose}
-                          className="block p-2 rounded-lg hover:bg-secondary/40 transition-colors"
-                        >
-                          <p className="text-xs font-bold text-text hover:text-accent transition-colors truncate">
-                            {cat.name}
-                          </p>
-                          {cat.desc && (
-                            <p className="text-[10px] text-text-muted truncate mt-0.5">{cat.desc}</p>
-                          )}
-                        </Link>
-                      ))}
-
-                      <div className="pt-2 mt-1 border-t border-secondary/30">
-                        <Link
-                          href="/products"
-                          onClick={onClose}
-                          className="text-xs font-bold text-accent hover:underline flex items-center justify-between p-2"
-                        >
-                          <span>Browse All Care Products</span>
-                          <ArrowRight size={13} />
-                        </Link>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-
-              {/* 5. Pet Food Direct Link */}
+              {/* 4. Pet Food Direct Link */}
               <Link
                 href="/products?category=dry-wet-pet-food"
                 onClick={onClose}
@@ -409,7 +336,24 @@ export default function MobileNav({
                 Cat Litter
               </Link>
 
-              {/* 8. Browse All Link */}
+              {/* 8. Promotions — jumps to the Weekly Deals section */}
+              <Link
+                href="/#weekly-deals"
+                onClick={() => {
+                  const dealsEl = document.getElementById('weekly-deals');
+                  if (dealsEl) {
+                    dealsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }
+                  onClose();
+                }}
+                className={`block py-2.5 px-2 rounded-xl text-base font-bold transition-all ${
+                  pathname === '/' ? 'text-accent bg-secondary/50' : 'text-text hover:bg-secondary/30 hover:text-accent'
+                }`}
+              >
+                Promotions
+              </Link>
+
+              {/* 9. Browse All Link */}
               <div className="pt-3">
                 <Link
                   href="/products"

@@ -59,13 +59,6 @@ export default function Header() {
       })
     : masterCategoryList;
 
-  const pharmacyCategories = [
-    { name: 'Parasite & Tick Control', slug: 'parasite-tick-control', icon: Shield, desc: 'Flea, tick and mite defense' },
-    { name: 'Wound Care & Topical Pharmacy', slug: 'wound-care-topical-pharmacy', icon: Activity, desc: 'Sprays, antiseptics & healing ointments' },
-    { name: 'Medicated Shampoos & Grooming', slug: 'medicated-shampoos-grooming', icon: Sparkles, desc: 'Antifungal & antibacterial washes' },
-    { name: 'Health & Supplements', slug: 'health-supplements', icon: Pill, desc: 'Vitamins, syrups & joint care' },
-  ];
-
   // Fetch settings & categories for the header
   useEffect(() => {
     async function fetchHeaderData() {
@@ -172,10 +165,10 @@ export default function Header() {
         ]),
   ];
 
-  const [activeDropdown, setActiveDropdown] = useState<'all' | 'dog' | 'cat' | 'pharmacy' | null>(null);
+  const [activeDropdown, setActiveDropdown] = useState<'all' | 'dog' | 'cat' | 'petfood' | 'shampoo' | null>(null);
   const [dropdownTimeout, setDropdownTimeout] = useState<NodeJS.Timeout | null>(null);
 
-  const handleMouseEnter = (menu: 'all' | 'dog' | 'cat' | 'pharmacy') => {
+  const handleMouseEnter = (menu: 'all' | 'dog' | 'cat' | 'petfood' | 'shampoo') => {
     if (dropdownTimeout) {
       clearTimeout(dropdownTimeout);
       setDropdownTimeout(null);
@@ -193,6 +186,15 @@ export default function Header() {
   const closeDropdown = () => {
     if (dropdownTimeout) clearTimeout(dropdownTimeout);
     setActiveDropdown(null);
+  };
+
+  // Promotions: scroll to the Weekly Deals section on the home page
+  const handlePromotionsClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const dealsEl = document.getElementById('weekly-deals');
+    if (dealsEl) {
+      e.preventDefault();
+      dealsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   return (
@@ -576,90 +578,139 @@ export default function Header() {
               </AnimatePresence>
             </div>
 
-            {/* 4. Pharmacy & Care Dropdown */}
+            {/* 4. Pet Food Dropdown (Dog / Cat) */}
             <div
               className="relative"
-              onMouseEnter={() => handleMouseEnter('pharmacy')}
+              onMouseEnter={() => handleMouseEnter('petfood')}
               onMouseLeave={handleMouseLeave}
             >
               <button
                 type="button"
-                onClick={() => setActiveDropdown(activeDropdown === 'pharmacy' ? null : 'pharmacy')}
+                onClick={() => setActiveDropdown(activeDropdown === 'petfood' ? null : 'petfood')}
                 className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 category-nav-link text-[19px] lg:text-[20px] font-bold transition-all ${
-                  activeDropdown === 'pharmacy'
+                  activeDropdown === 'petfood'
                     ? 'bg-secondary text-accent'
                     : 'text-text hover:bg-secondary/60 hover:text-accent'
                 }`}
               >
-                <span>Pharmacy & Care</span>
-                <ChevronDown size={16} className={`transition-transform duration-200 ${activeDropdown === 'pharmacy' ? 'rotate-180' : ''}`} />
+                <span>Pet Food</span>
+                <ChevronDown size={16} className={`transition-transform duration-200 ${activeDropdown === 'petfood' ? 'rotate-180' : ''}`} />
               </button>
 
               <AnimatePresence>
-                {activeDropdown === 'pharmacy' && (
+                {activeDropdown === 'petfood' && (
                   <motion.div
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 6 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 w-80 max-w-[95vw] bg-white rounded-2xl shadow-xl border border-secondary-alt/40 p-4 z-50 glass-strong"
+                    className="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 w-64 max-w-[95vw] bg-white rounded-2xl shadow-xl border border-secondary-alt/40 p-4 z-50 glass-strong"
                   >
                     <div className="pb-2.5 mb-2.5 border-b border-secondary/40">
-                      <h4 className="font-heading font-extrabold text-xs uppercase tracking-wider text-text">Clinical Care & Pharmacy</h4>
-                      <p className="text-[11px] text-text-muted mt-0.5">Authorized veterinary supplies & treatments</p>
+                      <h4 className="font-heading font-extrabold text-xs uppercase tracking-wider text-text">Pet Food</h4>
+                      <p className="text-[11px] text-text-muted mt-0.5">Choose your pet</p>
                     </div>
 
                     <div className="space-y-1">
-                      {pharmacyCategories.map((c) => {
-                        return (
-                          <Link
-                            key={`pharm-item-${c.slug}`}
-                            href={`/products?category=${c.slug}`}
-                            onClick={() => { setCurrentCategory(c.slug); closeDropdown(); }}
-                            className="p-2 rounded-xl hover:bg-secondary/40 border border-transparent hover:border-secondary-alt/30 transition-all group block"
-                          >
-                            <p className="text-xs font-bold text-text group-hover:text-accent transition-colors truncate">{c.name}</p>
-                            <p className="text-[10px] text-text-muted truncate mt-0.5">{c.desc}</p>
-                          </Link>
-                        );
-                      })}
+                      <Link
+                        href="/products?category=dry-wet-pet-food&pet_type=Dog"
+                        onClick={() => { setCurrentCategory('dry-wet-pet-food'); closeDropdown(); }}
+                        className="p-2 rounded-xl hover:bg-secondary/40 border border-transparent hover:border-secondary-alt/30 transition-all group flex items-center justify-between gap-2"
+                      >
+                        <span className="text-xs font-bold text-text group-hover:text-accent transition-colors">Dog Food</span>
+                        <ArrowRight size={13} className="text-text-light group-hover:text-accent transition-colors flex-shrink-0" />
+                      </Link>
+                      <Link
+                        href="/products?category=dry-wet-pet-food&pet_type=Cat"
+                        onClick={() => { setCurrentCategory('dry-wet-pet-food'); closeDropdown(); }}
+                        className="p-2 rounded-xl hover:bg-secondary/40 border border-transparent hover:border-secondary-alt/30 transition-all group flex items-center justify-between gap-2"
+                      >
+                        <span className="text-xs font-bold text-text group-hover:text-accent transition-colors">Cat Food</span>
+                        <ArrowRight size={13} className="text-text-light group-hover:text-accent transition-colors flex-shrink-0" />
+                      </Link>
+                    </div>
 
-                      <div className="pt-2.5 mt-2.5 border-t border-secondary/40 w-full">
-                        <Link
-                          href="/products"
-                          onClick={() => { setCurrentCategory(null); closeDropdown(); }}
-                          className="text-xs font-bold text-accent hover:underline flex items-center justify-between w-full py-1"
-                        >
-                          <span>Browse All Care Products</span>
-                          <ArrowRight size={13} />
-                        </Link>
-                      </div>
+                    <div className="pt-2.5 mt-2.5 border-t border-secondary/40 w-full">
+                      <Link
+                        href="/products?category=dry-wet-pet-food"
+                        onClick={() => { setCurrentCategory('dry-wet-pet-food'); closeDropdown(); }}
+                        className="text-xs font-bold text-accent hover:underline flex items-center justify-between w-full py-1"
+                      >
+                        <span>View All Pet Food</span>
+                        <ArrowRight size={13} />
+                      </Link>
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
 
-            {/* Direct Quick Links */}
-            <Link
-              href="/products?category=dry-wet-pet-food"
-              onClick={() => setCurrentCategory('dry-wet-pet-food')}
-              className={`px-3 py-1.5 rounded-lg category-nav-link text-[19px] lg:text-[20px] font-bold transition-all hover:bg-secondary/60 hover:text-accent ${
-                currentCategory === 'dry-wet-pet-food' ? 'text-accent font-bold bg-secondary/60' : 'text-text'
-              }`}
+            {/* 5. Shampoos & Grooming Dropdown (Dog / Cat) */}
+            <div
+              className="relative"
+              onMouseEnter={() => handleMouseEnter('shampoo')}
+              onMouseLeave={handleMouseLeave}
             >
-              Pet Food
-            </Link>
+              <button
+                type="button"
+                onClick={() => setActiveDropdown(activeDropdown === 'shampoo' ? null : 'shampoo')}
+                className={`px-3 py-1.5 rounded-lg flex items-center gap-1.5 category-nav-link text-[19px] lg:text-[20px] font-bold transition-all ${
+                  activeDropdown === 'shampoo'
+                    ? 'bg-secondary text-accent'
+                    : 'text-text hover:bg-secondary/60 hover:text-accent'
+                }`}
+              >
+                <span>Shampoos & Grooming</span>
+                <ChevronDown size={16} className={`transition-transform duration-200 ${activeDropdown === 'shampoo' ? 'rotate-180' : ''}`} />
+              </button>
 
-            <Link
-              href="/products?category=medicated-shampoos-grooming"
-              onClick={() => setCurrentCategory('medicated-shampoos-grooming')}
-              className={`px-3 py-1.5 rounded-lg category-nav-link text-[19px] lg:text-[20px] font-bold transition-all hover:bg-secondary/60 hover:text-accent ${
-                currentCategory === 'medicated-shampoos-grooming' ? 'text-accent font-bold bg-secondary/60' : 'text-text'
-              }`}
-            >
-              Shampoos & Grooming
-            </Link>
+              <AnimatePresence>
+                {activeDropdown === 'shampoo' && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 6 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 w-64 max-w-[95vw] bg-white rounded-2xl shadow-xl border border-secondary-alt/40 p-4 z-50 glass-strong"
+                  >
+                    <div className="pb-2.5 mb-2.5 border-b border-secondary/40">
+                      <h4 className="font-heading font-extrabold text-xs uppercase tracking-wider text-text">Shampoos & Grooming</h4>
+                      <p className="text-[11px] text-text-muted mt-0.5">Choose your pet</p>
+                    </div>
+
+                    <div className="space-y-1">
+                      <Link
+                        href="/products?category=medicated-shampoos-grooming&pet_type=Dog"
+                        onClick={() => { setCurrentCategory('medicated-shampoos-grooming'); closeDropdown(); }}
+                        className="p-2 rounded-xl hover:bg-secondary/40 border border-transparent hover:border-secondary-alt/30 transition-all group flex items-center justify-between gap-2"
+                      >
+                        <span className="text-xs font-bold text-text group-hover:text-accent transition-colors">Dog Shampoos</span>
+                        <ArrowRight size={13} className="text-text-light group-hover:text-accent transition-colors flex-shrink-0" />
+                      </Link>
+                      <Link
+                        href="/products?category=medicated-shampoos-grooming&pet_type=Cat"
+                        onClick={() => { setCurrentCategory('medicated-shampoos-grooming'); closeDropdown(); }}
+                        className="p-2 rounded-xl hover:bg-secondary/40 border border-transparent hover:border-secondary-alt/30 transition-all group flex items-center justify-between gap-2"
+                      >
+                        <span className="text-xs font-bold text-text group-hover:text-accent transition-colors">Cat Shampoos</span>
+                        <ArrowRight size={13} className="text-text-light group-hover:text-accent transition-colors flex-shrink-0" />
+                      </Link>
+                    </div>
+
+                    <div className="pt-2.5 mt-2.5 border-t border-secondary/40 w-full">
+                      <Link
+                        href="/products?category=medicated-shampoos-grooming"
+                        onClick={() => { setCurrentCategory('medicated-shampoos-grooming'); closeDropdown(); }}
+                        className="text-xs font-bold text-accent hover:underline flex items-center justify-between w-full py-1"
+                      >
+                        <span>View All Grooming</span>
+                        <ArrowRight size={13} />
+                      </Link>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
 
             <Link
               href="/products?category=cat-litter-hygiene"
@@ -669,6 +720,15 @@ export default function Header() {
               }`}
             >
               Cat Litter
+            </Link>
+
+            {/* Promotions — jumps to the Weekly Deals section */}
+            <Link
+              href="/#weekly-deals"
+              onClick={handlePromotionsClick}
+              className="px-3 py-1.5 rounded-lg category-nav-link text-[19px] lg:text-[20px] font-bold transition-all text-text hover:bg-secondary/60 hover:text-accent flex items-center gap-1.5"
+            >
+              <span>Promotions</span>
             </Link>
 
             {/* Explore / Shop All */}
@@ -713,7 +773,6 @@ export default function Header() {
           all: unifiedCategories.map((c) => ({ name: c.name, slug: c.slug, desc: c.desc })),
           dog: unifiedCategories.map((c) => ({ name: c.name, slug: c.slug, desc: c.desc })),
           cat: unifiedCategories.map((c) => ({ name: c.name, slug: c.slug, desc: c.desc })),
-          pharmacy: pharmacyCategories.map((c) => ({ name: c.name, slug: c.slug, desc: c.desc })),
         }}
       />
     </>
