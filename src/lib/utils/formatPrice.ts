@@ -1,5 +1,6 @@
 /**
  * Format a numeric price to Sri Lankan Rupee display format.
+ * Always shows two decimals, so 900 becomes "Rs. 900.00".
  *
  * @example
  * formatPrice(12800)    // => "Rs. 12,800.00"
@@ -7,23 +8,22 @@
  * formatPrice(1500.5)   // => "Rs. 1,500.50"
  */
 export function formatPrice(amount: number): string {
-  return `Rs. ${amount.toLocaleString('en-LK', {
+  const safeAmount = Number.isFinite(amount) ? amount : 0;
+  return `Rs. ${safeAmount.toLocaleString('en-LK', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
 }
 
 /**
- * Format price without decimals — useful for badges and compact displays.
+ * Same as formatPrice. Kept for existing call sites, so every price on the
+ * site shows two decimals.
  *
  * @example
- * formatPriceShort(12800) // => "Rs. 12,800"
+ * formatPriceShort(12800) // => "Rs. 12,800.00"
  */
 export function formatPriceShort(amount: number): string {
-  return `Rs. ${amount.toLocaleString('en-LK', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  })}`;
+  return formatPrice(amount);
 }
 
 /**

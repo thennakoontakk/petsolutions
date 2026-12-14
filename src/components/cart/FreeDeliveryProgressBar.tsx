@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { Truck, Sparkles, CheckCircle2 } from 'lucide-react';
+import { formatPrice } from '@/lib/utils/formatPrice';
 
 interface FreeDeliveryProgressBarProps {
   subtotal: number;
@@ -49,7 +50,7 @@ export default function FreeDeliveryProgressBar({
               <span>
                 Add{' '}
                 <strong className="text-[#00ACDF] font-bold">
-                  Rs. {remaining.toLocaleString()}
+                  {formatPrice(remaining)}
                 </strong>{' '}
                 more to unlock <span className="font-bold text-[#1A1A2E]">FREE Islandwide Delivery!</span>
               </span>
@@ -83,8 +84,8 @@ export default function FreeDeliveryProgressBar({
       </div>
 
       <div className="flex justify-between items-center mt-1.5 text-[11px] text-[#6B6B7B]">
-        <span>Rs. 0</span>
-        <span className="font-medium text-[#1A1A2E]">Target: Rs. {threshold.toLocaleString()}</span>
+        <span>{formatPrice(0)}</span>
+        <span className="font-medium text-[#1A1A2E]">Target: {formatPrice(threshold)}</span>
       </div>
     </div>
   );
