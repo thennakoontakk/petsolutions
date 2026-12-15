@@ -253,31 +253,24 @@ export default function AdminOrdersPage() {
         .select('*, order_items(*)')
         .order('created_at', { ascending: false });
 
-      if (!error && data && data.length > 0) {
+      if (!error && data) {
         setOrders(data);
         if (typeof window !== 'undefined') {
-          localStorage.setItem('petsolutions_admin_orders', JSON.stringify(data));
+          if (data.length > 0) {
+            localStorage.setItem('petsolutions_admin_orders', JSON.stringify(data));
+          } else {
+            localStorage.removeItem('petsolutions_admin_orders');
+          }
         }
       } else {
-        // Fallback to local storage or demo orders
+        setOrders([]);
         if (typeof window !== 'undefined') {
-          const stored = localStorage.getItem('petsolutions_admin_orders');
-          if (stored) {
-            setOrders(JSON.parse(stored));
-          } else {
-            setOrders(DEFAULT_DEMO_ORDERS);
-            localStorage.setItem('petsolutions_admin_orders', JSON.stringify(DEFAULT_DEMO_ORDERS));
-          }
-        } else {
-          setOrders(DEFAULT_DEMO_ORDERS);
+          localStorage.removeItem('petsolutions_admin_orders');
         }
       }
     } catch (err: any) {
-      console.warn('Supabase orders fetch notice, using persisted records:', err.message);
-      if (typeof window !== 'undefined') {
-        const stored = localStorage.getItem('petsolutions_admin_orders');
-        setOrders(stored ? JSON.parse(stored) : DEFAULT_DEMO_ORDERS);
-      }
+      console.warn('Supabase orders fetch error:', err.message);
+      setOrders([]);
     } finally {
       setLoading(false);
     }

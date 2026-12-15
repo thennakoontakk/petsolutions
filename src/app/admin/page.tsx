@@ -123,69 +123,13 @@ export default function AdminDashboard() {
 
       if (catsErr) console.warn('Supabase categories fetch warning:', catsErr);
 
-      // Handle Orders: If DB has live customer orders, use them; otherwise use realistic seed orders for active workbench
-      if (dbOrders && dbOrders.length > 0) {
+      // Handle Orders: Always reflect actual DB orders (empty array when 0 orders exist)
+      if (!ordersErr && dbOrders) {
         setOrders(dbOrders);
-        setIsDbOrdersEmpty(false);
+        setIsDbOrdersEmpty(dbOrders.length === 0);
       } else {
         setIsDbOrdersEmpty(true);
-        setOrders([
-          {
-            id: 'ord-8921-colombo',
-            customer_name: 'Kavindu Thennakoon',
-            customer_phone: '+94 77 123 4567',
-            shipping_address: 'No. 42, Havelock Road, Colombo 05',
-            status: 'pending',
-            total: 6060,
-            payment_method: 'card',
-            created_at: new Date(Date.now() - 1000 * 60 * 25).toISOString(),
-            notes: 'Urgent delivery for digestive drops',
-          },
-          {
-            id: 'ord-7312-kandy',
-            customer_name: 'Nadeesha Perera',
-            customer_phone: '+94 71 889 2311',
-            shipping_address: '15/B, Peradeniya Rd, Kandy',
-            status: 'processing',
-            total: 4850,
-            payment_method: 'bank_transfer',
-            created_at: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
-            notes: 'Bank slip uploaded via WhatsApp',
-          },
-          {
-            id: 'ord-6194-galle',
-            customer_name: 'Dr. Rohan Silva',
-            customer_phone: '+94 76 554 9900',
-            shipping_address: 'Veterinary Clinic, Galle Fort',
-            status: 'pending',
-            total: 12400,
-            payment_method: 'cod',
-            created_at: new Date(Date.now() - 1000 * 60 * 300).toISOString(),
-            notes: 'Call before dispatch',
-          },
-          {
-            id: 'ord-5420-negombo',
-            customer_name: 'Anuki Fernando',
-            customer_phone: '+94 77 332 1199',
-            shipping_address: 'Sea Street, Negombo',
-            status: 'shipped',
-            total: 3950,
-            payment_method: 'card',
-            created_at: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
-            notes: 'Hand over to courier partner',
-          },
-          {
-            id: 'ord-4109-moratuwa',
-            customer_name: 'Sahan Gunawardena',
-            customer_phone: '+94 70 445 6789',
-            shipping_address: 'Station Rd, Moratuwa',
-            status: 'delivered',
-            total: 8200,
-            payment_method: 'card',
-            created_at: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(),
-            notes: 'Delivered successfully',
-          },
-        ]);
+        setOrders([]);
       }
 
       if (prodsData && prodsData.length > 0) {
