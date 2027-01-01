@@ -223,9 +223,25 @@ export default function EditProductPage({ params }: EditProductPageProps) {
     <div className="space-y-8">
       {/* Header */}
       <div className="flex items-center gap-4">
-        <Link href="/admin/products" className="p-2 hover:bg-secondary/40 rounded-full transition-colors text-text-muted hover:text-text">
-          <ArrowLeft size={20} />
-        </Link>
+        <button
+          type="button"
+          onClick={() => {
+            if (typeof window !== 'undefined' && window.history.length > 1) {
+              const referrer = document.referrer;
+              const isSameOrigin = !referrer || referrer.startsWith(window.location.origin);
+              if (isSameOrigin) {
+                router.back();
+                return;
+              }
+            }
+            router.push('/admin/products');
+          }}
+          className="inline-flex items-center gap-1.5 px-3 py-2 hover:bg-secondary/40 rounded-xl transition-colors text-text-muted hover:text-text text-xs font-semibold cursor-pointer"
+          aria-label="Back to products catalog"
+        >
+          <ArrowLeft size={18} />
+          <span>Back</span>
+        </button>
         <div>
           <h1 className="font-heading font-extrabold text-2xl text-text flex items-center gap-2">
             <ShoppingCart size={24} className="text-accent" /> Edit Product

@@ -444,11 +444,11 @@ export default function AdminProductAccordionEditor({
               <div>
                 <label className="label text-xs font-bold">Overview / Description</label>
                 <textarea
-                  rows={3}
+                  rows={8}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Summary overview of the product for customer presentation..."
-                  className="input w-full text-xs"
+                  className="input w-full text-xs min-h-[180px] resize-y leading-relaxed"
                 />
               </div>
             </div>

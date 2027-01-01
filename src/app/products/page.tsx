@@ -50,7 +50,7 @@ function ProductsContent() {
     categories: initialCategories,
     priceMin: '',
     priceMax: '',
-    sortBy: 'newest',
+    sortBy: 'name-asc',
   });
 
   // Fetch all products & categories
@@ -72,7 +72,8 @@ function ProductsContent() {
         const { data: prodData, error: prodError } = await supabase
           .from('products')
           .select('*, categories(*), product_variants(*)')
-          .eq('is_active', true);
+          .eq('is_active', true)
+          .order('name', { ascending: true });
 
         if (prodError) throw prodError;
 
@@ -211,7 +212,7 @@ function ProductsContent() {
         return bMax - aMax;
       });
     } else if (filters.sortBy === 'name-asc') {
-      result.sort((a, b) => a.name.localeCompare(b.name));
+      result.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
     }
 
     setFilteredProducts(result);

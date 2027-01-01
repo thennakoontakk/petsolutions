@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import ProductDetail from '@/components/products/ProductDetail';
@@ -14,9 +16,22 @@ interface ProductDetailClientProps {
 }
 
 export default function ProductDetailClient({ slug, initialProduct }: ProductDetailClientProps) {
+  const router = useRouter();
   const [product, setProduct] = useState<Product | null>(initialProduct || null);
   const [loading, setLoading] = useState(!initialProduct);
   const [error, setError] = useState<string | null>(null);
+
+  const handleBackToCatalog = useCallback(() => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      const referrer = document.referrer;
+      const isSameOrigin = !referrer || referrer.startsWith(window.location.origin);
+      if (isSameOrigin) {
+        router.back();
+        return;
+      }
+    }
+    router.push('/products');
+  }, [router]);
 
   useEffect(() => {
     // If product is already provided by server, no need to refetch unless missing
@@ -67,6 +82,18 @@ export default function ProductDetailClient({ slug, initialProduct }: ProductDet
       <Header />
       <main className="min-h-[80vh] py-6 md:py-10">
         <div className="container mx-auto px-4">
+          {/* Top Bar Back Navigation */}
+          <div className="mb-4 md:mb-6">
+            <button
+              type="button"
+              onClick={handleBackToCatalog}
+              className="btn btn-ghost btn-sm inline-flex items-center gap-2 text-sm font-medium text-text-muted hover:text-text"
+              aria-label="Back to catalog"
+            >
+              <ArrowLeft size={16} />
+              <span>Back to Products</span>
+            </button>
+          </div>
 
           {loading ? (
             <div className="glass p-6 rounded-2xl flex flex-col md:flex-row gap-8 animate-pulse">

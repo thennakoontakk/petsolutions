@@ -27,7 +27,7 @@ export const defaultFilters: FilterState = {
   categories: [],
   priceMin: '',
   priceMax: '',
-  sortBy: 'newest',
+  sortBy: 'name-asc',
 };
 
 /* --------------------------------------------------------------------------
@@ -49,10 +49,10 @@ interface ProductFilterProps {
 const petTypes: Array<PetType | 'All'> = ['All', 'Dog', 'Cat'];
 
 const sortOptions: { value: FilterState['sortBy']; label: string }[] = [
+  { value: 'name-asc', label: 'Alphabetical: A → Z' },
   { value: 'newest', label: 'Newest Arrivals' },
   { value: 'price-asc', label: 'Price: Low → High' },
   { value: 'price-desc', label: 'Price: High → Low' },
-  { value: 'name-asc', label: 'Alphabetical: A → Z' },
 ];
 
 const pricePresets = [
@@ -114,7 +114,7 @@ export default function ProductFilter({
   const activeCategoryCount = filters.categories.length;
   const isPetFiltered = filters.petType !== 'All';
   const isPriceFiltered = filters.priceMin !== '' || filters.priceMax !== '';
-  const isSortFiltered = filters.sortBy !== 'newest';
+  const isSortFiltered = filters.sortBy !== 'name-asc';
 
   const activeFilterCount =
     (isPetFiltered ? 1 : 0) +
@@ -439,7 +439,7 @@ export default function ProductFilter({
                 </span>
                 <button
                   type="button"
-                  onClick={() => update({ sortBy: 'newest' })}
+                  onClick={() => update({ sortBy: 'name-asc' })}
                   style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '1px', display: 'flex', alignItems: 'center', color: '#57534E' }}
                   aria-label="Reset sort"
                 >

@@ -59,7 +59,7 @@ export default function AdminProductsPage() {
   const [selectedPet, setSelectedPet] = useState<PetFilter>('all');
   const [selectedStock, setSelectedStock] = useState<StockFilter>('all');
   const [onlyFeatured, setOnlyFeatured] = useState<boolean>(false);
-  const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const [sortBy, setSortBy] = useState<SortOption>('name_asc');
   const [viewMode, setViewMode] = useState<ViewMode>('table');
 
   // Pagination
@@ -103,7 +103,7 @@ export default function AdminProductsPage() {
       const { data, error } = await supabase
         .from('products')
         .select('*, categories(*), product_variants(*)')
-        .order('created_at', { ascending: false });
+        .order('name', { ascending: true });
 
       if (error) throw error;
 
@@ -215,9 +215,9 @@ export default function AdminProductsPage() {
         case 'price_desc':
           return getProductMinPrice(b) - getProductMinPrice(a);
         case 'name_asc':
-          return (a.name || '').localeCompare(b.name || '');
+          return (a.name || '').localeCompare(b.name || '', undefined, { sensitivity: 'base' });
         case 'name_desc':
-          return (b.name || '').localeCompare(a.name || '');
+          return (b.name || '').localeCompare(a.name || '', undefined, { sensitivity: 'base' });
         case 'stock_asc':
           return getProductStock(a) - getProductStock(b);
         case 'stock_desc':
@@ -321,7 +321,7 @@ export default function AdminProductsPage() {
     setSelectedPet('all');
     setSelectedStock('all');
     setOnlyFeatured(false);
-    setSortBy('newest');
+    setSortBy('name_asc');
   };
 
   const hasActiveFilters =
@@ -330,7 +330,7 @@ export default function AdminProductsPage() {
     selectedPet !== 'all' ||
     selectedStock !== 'all' ||
     onlyFeatured ||
-    sortBy !== 'newest';
+    sortBy !== 'name_asc';
 
   return (
     <div className="admin-catalog-wrap">
@@ -597,12 +597,12 @@ export default function AdminProductsPage() {
               onChange={(e) => setSortBy(e.target.value as SortOption)}
               className="admin-select"
             >
+              <option value="name_asc">Name: A to Z</option>
+              <option value="name_desc">Name: Z to A</option>
               <option value="newest">Sort: Newest First</option>
               <option value="oldest">Sort: Oldest First</option>
               <option value="price_asc">Price: Low to High</option>
               <option value="price_desc">Price: High to Low</option>
-              <option value="name_asc">Name: A to Z</option>
-              <option value="name_desc">Name: Z to A</option>
               <option value="stock_desc">Stock: High to Low</option>
               <option value="stock_asc">Stock: Low to High</option>
             </select>
