@@ -90,6 +90,9 @@ export const metadata: Metadata = {
   },
   verification: {
     google: 'PWUXoe481Ts72PZkqDPB5v_QWIi7wMBBCMrWAnCU2cU',
+    other: {
+      'msvalidate.01': '2462EE757D961C078D63999910E241EE',
+    },
   },
   icons: {
     icon: [
