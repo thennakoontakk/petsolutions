@@ -125,6 +125,18 @@ const organizationSchema = {
   priceRange: 'LKR',
   currenciesAccepted: 'LKR',
   paymentAccepted: 'Credit Card, Debit Card, Cash on Delivery, OnePay',
+  areaServed: {
+    '@type': 'Country',
+    name: 'Sri Lanka',
+  },
+  contactPoint: {
+    '@type': 'ContactPoint',
+    telephone: '+94777804175',
+    email: 'info@petsolutions.lk',
+    contactType: 'customer service',
+    areaServed: 'LK',
+    availableLanguage: ['English', 'Sinhala', 'Tamil'],
+  },
 };
 
 const websiteSchema = {

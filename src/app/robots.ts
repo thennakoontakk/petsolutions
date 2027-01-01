@@ -28,6 +28,18 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
         disallow: disallowedPaths,
       },
+      {
+        userAgent: [
+          'OAI-SearchBot',
+          'GPTBot',
+          'ChatGPT-User',
+          'PerplexityBot',
+          'ClaudeBot',
+          'Google-Extended',
+        ],
+        allow: '/',
+        disallow: disallowedPaths,
+      },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
     host: baseUrl,

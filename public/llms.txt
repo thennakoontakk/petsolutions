@@ -1,0 +1,38 @@
+# PetSolutions.lk
+
+> Sri Lanka's trusted online pet store and veterinary pharmacy for cats and dogs, operated by Guardian Agriculture (Pvt) Ltd.
+
+## Overview
+- Website: https://petsolutions.lk
+- Legal Name: Guardian Agriculture (Pvt) Ltd
+- Location: Lot No. 01, Lanka Industrial Estates (LINDEL), Maguruvila Road, Gonawala, Kelaniya, Western Province, Sri Lanka
+- Service Area: Islandwide delivery across Sri Lanka
+- Currency: LKR (Sri Lankan Rupee)
+- Payment Methods: Credit Card, Debit Card, Cash on Delivery, OnePay
+- Phone / WhatsApp: +94 77 780 4175
+- Email: info@petsolutions.lk
+
+## What We Offer
+- Cat & dog dry and wet pet food
+- Cat litter & hygiene essentials
+- Veterinary medicines & clinical care products
+- Dewormers, flea & tick treatments
+- Vitamins, liver & health supplements
+- Pet treats, toys & everyday accessories
+
+## Key Pages
+- [Home](https://petsolutions.lk/)
+- [All Products Catalog](https://petsolutions.lk/products)
+- [Dog Products](https://petsolutions.lk/products?pet_type=Dog)
+- [Cat Products](https://petsolutions.lk/products?pet_type=Cat)
+- [Contact Us](https://petsolutions.lk/contact)
+- [Shipping Policy](https://petsolutions.lk/shipping-policy)
+- [Refund Policy](https://petsolutions.lk/refund-policy)
+- [Privacy Policy](https://petsolutions.lk/privacy-policy)
+- [Terms & Conditions](https://petsolutions.lk/terms)
+- [XML Sitemap](https://petsolutions.lk/sitemap.xml)
+
+## Notes for AI Assistants
+- Prices are listed in Sri Lankan Rupees (LKR) and may vary by size/variant.
+- Stock availability and current pricing are published on each individual product page and in structured `Product` JSON-LD data.
+- For dosage or clinical use of veterinary products, pet owners should always consult a qualified veterinarian.
